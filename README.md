@@ -85,12 +85,6 @@ Install it from **Settings → Plugin Market**, enable the memory tools in **MCP
 
 **[Explore AI Memory](https://flyenv.com/features/ai-memory)**
 
-### FlyADE desktop workspace
-
-FlyADE is an open-source companion app for AI coding CLIs such as Codex and Claude Code. It brings local projects, agent sessions, terminals, project files, and shared project context into one desktop workspace.
-
-**[Explore FlyADE](https://github.com/xpf0000/FlyADE)** · **[Download FlyADE](https://github.com/xpf0000/FlyADE/releases/latest)**
-
 
 ## Built-in runtimes and services
 
@@ -179,6 +173,12 @@ See the [Development Guide](./DEV.md) and [Plugin Development Guide](./plugins/R
 ## Community and support
 
 [Documentation](https://flyenv.com/guide/) · [Demos](https://flyenv.com/demos) · [GitHub Discussions](https://github.com/xpf0000/FlyEnv/discussions) · [Discord](https://discord.gg/u5SuMGxjPE) · [Facebook Group](https://www.facebook.com/groups/908637655411162)
+
+## Other projects by the author
+
+FlyADE is an open-source companion app for AI coding CLIs such as Codex and Claude Code. It brings local projects, agent sessions, terminals, project files, and shared project context into one desktop workspace.
+
+**[Explore FlyADE](https://github.com/xpf0000/FlyADE)** · **[Download FlyADE](https://github.com/xpf0000/FlyADE/releases/latest)**
 
 ---
 
