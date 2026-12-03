@@ -402,6 +402,74 @@
         "sha256": "3f45f4a22ac7b687fc90db070b3df2a7abf32a46b8604bd97d61e938b4d97107"
       },
       "official": true
+    },
+    {
+      "apiVersion": 1,
+      "id": "frpc",
+      "name": "frp Client",
+      "version": "0.4.6",
+      "description": {
+        "en": "frp client (frpc). Connects local services to an frps server for NAT traversal.",
+        "zh": "frp 客户端（frpc）。把本地服务映射到 frps 服务端，实现内网穿透。"
+      },
+      "author": "flyenv-community",
+      "module": {
+        "typeFlag": "frpc",
+        "moduleType": "networkTunnel",
+        "label": "frp Client",
+        "asideIndex": 77,
+        "isService": true,
+        "isTray": true,
+        "platform": [
+          "Windows",
+          "macOS",
+          "Linux"
+        ]
+      },
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux"
+      ],
+      "artifact": {
+        "url": "",
+        "sha256": "1e9c8e9680950ca734439e243caf00a6b584272dfaadaadf13c17f5f2f2f0070"
+      },
+      "official": true
+    },
+    {
+      "apiVersion": 1,
+      "id": "frps",
+      "name": "frp Server",
+      "version": "0.3.1",
+      "description": {
+        "en": "frp server (frps). Fast reverse proxy server for exposing local services.",
+        "zh": "frp 服务端（frps）。内网穿透的服务端，配合 frpc 客户端使用。"
+      },
+      "author": "flyenv-community",
+      "module": {
+        "typeFlag": "frps",
+        "moduleType": "networkTunnel",
+        "label": "frp Server",
+        "asideIndex": 76,
+        "isService": true,
+        "isTray": true,
+        "platform": [
+          "Windows",
+          "macOS",
+          "Linux"
+        ]
+      },
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux"
+      ],
+      "artifact": {
+        "url": "",
+        "sha256": "b099451ced7d106ab93a385eb0aab9d2be81c719fc97e23d825ddd967d5ac8ea"
+      },
+      "official": true
     }
   ]
 }

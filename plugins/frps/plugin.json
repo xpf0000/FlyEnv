@@ -1,0 +1,24 @@
+{
+  "apiVersion": 1,
+  "id": "frps",
+  "name": "frp Server",
+  "version": "0.3.1",
+  "description": {
+    "en": "frp server (frps). Fast reverse proxy server for exposing local services.",
+    "zh": "frp 服务端（frps）。内网穿透的服务端，配合 frpc 客户端使用。"
+  },
+  "author": "flyenv-community",
+  "module": {
+    "typeFlag": "frps",
+    "moduleType": "networkTunnel",
+    "label": "frp Server",
+    "asideIndex": 76,
+    "isService": true,
+    "isTray": true,
+    "platform": ["Windows", "macOS", "Linux"]
+  },
+  "entry": {
+    "render": "render/Module.ts",
+    "fork": "fork/index.ts"
+  }
+}

@@ -623,6 +623,21 @@ assert.match(ntpSettingsController, /forkTerminalRequest\(/)
 assert.match(ntpSettingsController, /if \(this\.initializing\) return this\.initializing/)
 assert.match(ntpSettingsController, /this\.reading \?\?=/)
 
+for (const [moduleId, pages] of [
+  ['frpc', ['Config.vue', 'ConfigList.vue', 'Proxies.vue']],
+  ['frps', ['Config.vue', 'Index.vue']]
+] as const) {
+  const render = join(root, 'plugins', moduleId, 'render')
+  const controller = readFileSync(join(render, 'controller.ts'), 'utf8')
+  assert.match(controller, /reactiveBind\(new Frp[cs]Controller\(\)\)/)
+  assert.doesNotMatch(controller, /defineStore\(|config\.setup/)
+  for (const name of pages) {
+    const page = readFileSync(join(render, name), 'utf8')
+    assert.match(page, /from '\.\/controller'/)
+    assert.doesNotMatch(page, /forkTerminalRequest|IPC\.send|\.restart\(|\.openExternal\(/)
+  }
+}
+
 const mcpServicePage = readFileSync(join(componentsDir, 'MCP/Service.vue'), 'utf8')
 assert.doesNotMatch(mcpServicePage, /from\s+['"]@\/util\/IPC['"]|IPC\.send/)
 assert.match(mcpServicePage, /MCPSetup\.saveConfig\(\{ allowedOrigins \}\)/)
