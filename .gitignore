@@ -19,6 +19,7 @@ dist-ssr
 /build/log
 /build/generate-secrets.sh
 /build/DevIDAPP.p12
+/build/*.p12
 /electron
 /release
 /icon.sh
@@ -35,3 +36,4 @@ package-lock.json
 src/helper-go/rsrc_windows_amd64.syso
 src/helper-go/rsrc_windows_386.syso
 .tmp_video_tools
+/tmp
