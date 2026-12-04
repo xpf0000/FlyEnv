@@ -1254,9 +1254,19 @@ datadir=${dataDir}`
       try {
         await configureAccountSession(connection)
         await connection.query('FLUSH PRIVILEGES')
+        const charset = String(data.charset || 'utf8mb4').trim()
+        const collation = String(data.collation || '').trim()
+        if (!/^[a-zA-Z0-9_]+$/.test(charset)) {
+          throw new Error(`Invalid charset: ${charset}`)
+        }
+        if (collation && !/^[a-zA-Z0-9_]+$/.test(collation)) {
+          throw new Error(`Invalid collation: ${collation}`)
+        }
+        const collateSql = collation ? ` COLLATE ${collation}` : ''
         // 1. 创建数据库
         await connection.query(
-          `CREATE DATABASE IF NOT EXISTS \`${data.database}\` CHARACTER SET ${data.charset}`
+          `CREATE DATABASE IF NOT EXISTS ?? CHARACTER SET ${charset}${collateSql}`,
+          [data.database]
         )
 
         const [users]: any = await connection.query(
