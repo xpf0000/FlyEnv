@@ -7,7 +7,7 @@
     </div>
 
     <!-- Installing binary with XTerm -->
-    <template v-else-if="MkCertStore.installing">
+    <template v-else-if="MkCertStore.installing && MkCertStore.mode === 'install'">
       <div class="w-full h-full overflow-hidden p-5">
         <div ref="xtermDom" class="w-full h-full overflow-hidden"></div>
       </div>
@@ -75,7 +75,7 @@
 
     <!-- Footer buttons for installing -->
     <template #footer>
-      <template v-if="MkCertStore.installing">
+      <template v-if="MkCertStore.installing && MkCertStore.mode === 'install'">
         <template v-if="MkCertStore.installEnd">
           <el-button type="primary" @click.stop="taskConfirm">{{
             I18nT('base.confirm')

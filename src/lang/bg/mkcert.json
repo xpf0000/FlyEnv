@@ -8,5 +8,10 @@
   "installCA": "Инсталиране на CA",
   "carootLabel": "CA основна директория",
   "certificates": "Сертификати",
-  "noSSLHosts": "Няма хостове с активиран SSL. Първо активирайте SSL на хоста."
+  "noSSLHosts": "Няма хостове с активиран SSL. Първо активирайте SSL на хоста.",
+  "generateAll": "Генерирай всички",
+  "batchRunning": "Генериране на сертификати…",
+  "batchOk": "Генериран",
+  "batchFail": "Неуспешно",
+  "batchSummary": "{ok} успешни, {fail} неуспешни"
 }

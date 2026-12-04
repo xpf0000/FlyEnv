@@ -8,5 +8,10 @@
   "installCA": "Instalează CA",
   "carootLabel": "Calea rădăcinii AC",
   "certificates": "Certificate",
-  "noSSLHosts": "Nu este activată nicio gazdă cu SSL. Activează SSL pe o gazdă."
+  "noSSLHosts": "Nu este activată nicio gazdă cu SSL. Activează SSL pe o gazdă.",
+  "generateAll": "Generează toate",
+  "batchRunning": "Se generează certificatele…",
+  "batchOk": "Generat",
+  "batchFail": "Eșuat",
+  "batchSummary": "{ok} reușite, {fail} eșuate"
 }

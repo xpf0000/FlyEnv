@@ -8,5 +8,10 @@
   "installCA": "CA telepítése",
   "carootLabel": "CA gyökérútvonal",
   "certificates": "Tanúsítványok",
-  "noSSLHosts": "Nincs SSL-lel engedélyezett host. Előbb engedélyezze az SSL-t egy hoston."
+  "noSSLHosts": "Nincs SSL-lel engedélyezett host. Előbb engedélyezze az SSL-t egy hoston.",
+  "generateAll": "Összes generálása",
+  "batchRunning": "Tanúsítványok generálása…",
+  "batchOk": "Generálva",
+  "batchFail": "Sikertelen",
+  "batchSummary": "{ok} sikeres, {fail} sikertelen"
 }

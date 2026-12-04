@@ -9,6 +9,7 @@ import TaskQueue from '../../TaskQueue'
 import type { OnlineVersionItem, SoftInstalled } from '@shared/app'
 import { isMacOS, isWindows } from '@shared/utils'
 import { execPromiseWithEnv } from '@shared/child-process'
+import { signHostItems, type MkcertHostItem } from './batch'
 
 class MkCertBase extends Base {
   constructor() {
@@ -133,6 +134,21 @@ class MkCertBase extends Base {
       } catch {
         resolve({ caroot: '' })
       }
+    })
+  }
+
+  /**
+   * 为一批站点逐个生成证书。
+   *
+   * 每个站点完全独立: 一条命令只服务一个站点,失败的站点只影响自己的结果,
+   * 并且旧证书/私钥在新证书通过校验之前不会被触碰。
+   */
+  generateCerts(args: { mkcertBin?: string; hosts?: MkcertHostItem[] }) {
+    return new ForkPromise(async (resolve) => {
+      const bin = args?.mkcertBin || 'mkcert'
+      const hosts = Array.isArray(args?.hosts) ? args!.hosts! : []
+      const results = await signHostItems(bin, hosts, execPromiseWithEnv)
+      resolve({ results })
     })
   }
 
