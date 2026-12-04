@@ -1,3 +1,4 @@
+import { configureAccountSession } from '../Mysql/AccountSession'
 import { macPortsInstallBase } from '../Mysql/MacPortsResources'
 import { createRequire } from 'node:module'
 import { join, basename, dirname, isAbsolute, resolve as resolvePath } from 'path'
@@ -1251,6 +1252,7 @@ datadir=${dataDir}`
       let userExists = false
 
       try {
+        await configureAccountSession(connection)
         await connection.query('FLUSH PRIVILEGES')
         // 1. 创建数据库
         await connection.query(
@@ -1267,16 +1269,18 @@ datadir=${dataDir}`
             data.password
           ])
         } else {
-          await connection.query(
-            `ALTER USER '${data.user}'@'localhost' IDENTIFIED BY '${data.password}';`
-          )
+          await connection.query(`ALTER USER ?@'localhost' IDENTIFIED BY ?`, [
+            data.user,
+            data.password
+          ])
           userExists = true
         }
 
         // 3. 授予用户对数据库的所有权限
-        await connection.query(
-          `GRANT ALL PRIVILEGES ON \`${data.database}\`.* TO '${data.user}'@'localhost'`
-        )
+        await connection.query(`GRANT ALL PRIVILEGES ON ??.* TO ?@'localhost'`, [
+          data.database,
+          data.user
+        ])
 
         // 4. 刷新权限
         await connection.query('FLUSH PRIVILEGES')
@@ -1326,7 +1330,7 @@ datadir=${dataDir}`
         const file = join(saveDir, `${database}-backup-${time}.sql`)
         const cammand = `"${bin}"${mariaDBClientTLSArgs(
           version.version
-        )} -uroot -p${password} --port=${port} --host="127.0.0.1" --single-transaction --skip-add-locks --no-tablespaces ${database} > "${file}"`
+        )} -uroot -p${password} --port=${port} --host="127.0.0.1" --default-character-set=utf8mb4 --single-transaction --skip-add-locks --no-tablespaces ${database} > "${file}"`
         try {
           await execPromise(cammand)
         } catch {

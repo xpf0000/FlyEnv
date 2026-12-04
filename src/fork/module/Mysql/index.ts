@@ -1,3 +1,4 @@
+import { configureAccountSession } from './AccountSession'
 import { macPortsInstallBase } from './MacPortsResources'
 import { join, basename, dirname, isAbsolute, resolve as resolvePath } from 'path'
 import { execFile } from 'node:child_process'
@@ -1375,6 +1376,7 @@ sql-mode=NO_ENGINE_SUBSTITUTION`
       let userExists = false
 
       try {
+        await configureAccountSession(connection)
         await connection.query('FLUSH PRIVILEGES')
         // 1. 创建数据库
         await connection.query(
@@ -1392,7 +1394,8 @@ sql-mode=NO_ENGINE_SUBSTITUTION`
         if (!users || users.length === 0) {
           if (plugin && plugin.length > 0) {
             await connection.query(
-              `CREATE USER IF NOT EXISTS '${data.user}'@'localhost' IDENTIFIED WITH caching_sha2_password BY '${data.password}'`
+              `CREATE USER IF NOT EXISTS ?@'localhost' IDENTIFIED WITH caching_sha2_password BY ?`,
+              [data.user, data.password]
             )
           } else {
             // MySQL 5.7.5及以下版本
@@ -1405,29 +1408,34 @@ sql-mode=NO_ENGINE_SUBSTITUTION`
           if (compareVersions(version.version!, '8.0.0') === 1) {
             if (plugin && plugin.length > 0) {
               await connection.query(
-                `ALTER USER '${data.user}'@'localhost' IDENTIFIED WITH caching_sha2_password BY '${data.password}';`
+                `ALTER USER ?@'localhost' IDENTIFIED WITH caching_sha2_password BY ?`,
+                [data.user, data.password]
               )
             } else {
-              await connection.query(
-                `ALTER USER '${data.user}'@'localhost' IDENTIFIED BY '${data.password}';`
-              )
+              await connection.query(`ALTER USER ?@'localhost' IDENTIFIED BY ?`, [
+                data.user,
+                data.password
+              ])
             }
           } else if (compareVersions(version.version!, '5.7.5') === 1) {
-            await connection.query(
-              `ALTER USER '${data.user}'@'localhost' IDENTIFIED BY '${data.password}';`
-            )
+            await connection.query(`ALTER USER ?@'localhost' IDENTIFIED BY ?`, [
+              data.user,
+              data.password
+            ])
           } else {
-            await connection.query(
-              `UPDATE mysql.user SET Password=PASSWORD('${data.password}') WHERE User='${data.user}';`
-            )
+            await connection.query(`UPDATE mysql.user SET Password=PASSWORD(?) WHERE User=?`, [
+              data.password,
+              data.user
+            ])
           }
           userExists = true
         }
 
         // 3. 授予用户对数据库的所有权限
-        await connection.query(
-          `GRANT ALL PRIVILEGES ON \`${data.database}\`.* TO '${data.user}'@'localhost'`
-        )
+        await connection.query(`GRANT ALL PRIVILEGES ON ??.* TO ?@'localhost'`, [
+          data.database,
+          data.user
+        ])
 
         // 4. 刷新权限
         await connection.query('FLUSH PRIVILEGES')
@@ -1477,9 +1485,9 @@ sql-mode=NO_ENGINE_SUBSTITUTION`
         const file = join(saveDir, `${database}-backup-${time}.sql`)
         let cammand = ``
         if (compareVersions(version.version!, '8.0.0') === 1) {
-          cammand = `"${bin}" -uroot -p${password} --port=${port} --host="127.0.0.1" --single-transaction --column-statistics=0 --no-tablespaces ${database} > "${file}"`
+          cammand = `"${bin}" -uroot -p${password} --port=${port} --host="127.0.0.1" --default-character-set=utf8mb4 --single-transaction --column-statistics=0 --no-tablespaces ${database} > "${file}"`
         } else {
-          cammand = `"${bin}" -uroot -p${password} --port=${port} --host="127.0.0.1" --single-transaction --no-tablespaces ${database} > "${file}"`
+          cammand = `"${bin}" -uroot -p${password} --port=${port} --host="127.0.0.1" --default-character-set=utf8mb4 --single-transaction --no-tablespaces ${database} > "${file}"`
         }
         try {
           await execPromise(cammand)
