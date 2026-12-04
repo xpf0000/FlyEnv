@@ -1161,24 +1161,24 @@ datadir=${dataDir}`
       SELECT DISTINCT User, Host
       FROM mysql.user
       WHERE
-        Select_priv = 'Y' COLLATE utf8mb4_general_ci and
-        Insert_priv = 'Y' COLLATE utf8mb4_general_ci and
-        Update_priv = 'Y' COLLATE utf8mb4_general_ci and
-        Delete_priv = 'Y' COLLATE utf8mb4_general_ci and
-        Create_priv = 'Y' COLLATE utf8mb4_general_ci and
-        Drop_priv = 'Y' COLLATE utf8mb4_general_ci and
-        References_priv = 'Y' COLLATE utf8mb4_general_ci and
-        Index_priv = 'Y' COLLATE utf8mb4_general_ci and
-        Alter_priv = 'Y' COLLATE utf8mb4_general_ci and
-        Create_tmp_table_priv = 'Y' COLLATE utf8mb4_general_ci and
-        Lock_tables_priv = 'Y' COLLATE utf8mb4_general_ci and
-        Create_view_priv = 'Y' COLLATE utf8mb4_general_ci and
-        Show_view_priv = 'Y' COLLATE utf8mb4_general_ci and
-        Create_routine_priv = 'Y' COLLATE utf8mb4_general_ci and
-        Alter_routine_priv = 'Y' COLLATE utf8mb4_general_ci and
-        Execute_priv = 'Y' COLLATE utf8mb4_general_ci and
-        Event_priv = 'Y' COLLATE utf8mb4_general_ci and
-        Trigger_priv = 'Y' COLLATE utf8mb4_general_ci
+        Select_priv = _utf8mb4'Y' COLLATE utf8mb4_general_ci and
+        Insert_priv = _utf8mb4'Y' COLLATE utf8mb4_general_ci and
+        Update_priv = _utf8mb4'Y' COLLATE utf8mb4_general_ci and
+        Delete_priv = _utf8mb4'Y' COLLATE utf8mb4_general_ci and
+        Create_priv = _utf8mb4'Y' COLLATE utf8mb4_general_ci and
+        Drop_priv = _utf8mb4'Y' COLLATE utf8mb4_general_ci and
+        References_priv = _utf8mb4'Y' COLLATE utf8mb4_general_ci and
+        Index_priv = _utf8mb4'Y' COLLATE utf8mb4_general_ci and
+        Alter_priv = _utf8mb4'Y' COLLATE utf8mb4_general_ci and
+        Create_tmp_table_priv = _utf8mb4'Y' COLLATE utf8mb4_general_ci and
+        Lock_tables_priv = _utf8mb4'Y' COLLATE utf8mb4_general_ci and
+        Create_view_priv = _utf8mb4'Y' COLLATE utf8mb4_general_ci and
+        Show_view_priv = _utf8mb4'Y' COLLATE utf8mb4_general_ci and
+        Create_routine_priv = _utf8mb4'Y' COLLATE utf8mb4_general_ci and
+        Alter_routine_priv = _utf8mb4'Y' COLLATE utf8mb4_general_ci and
+        Execute_priv = _utf8mb4'Y' COLLATE utf8mb4_general_ci and
+        Event_priv = _utf8mb4'Y' COLLATE utf8mb4_general_ci and
+        Trigger_priv = _utf8mb4'Y' COLLATE utf8mb4_general_ci
     `)
 
         const [allUsers]: any = await connection.query(`
