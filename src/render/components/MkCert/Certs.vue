@@ -20,20 +20,35 @@
           >
           <el-button
             :loading="MkCertStore.installing"
-            :disabled="!currentVersion"
+            :disabled="!currentVersion || MkCertStore.installing"
             type="primary"
             size="small"
             @click="doInstallCA"
           >
             {{ I18nT('mkcert.installCA') }}
           </el-button>
+          <el-button
+            :disabled="!currentVersion || MkCertStore.installing || sslHosts.length === 0"
+            size="small"
+            @click="doGenerateAll"
+          >
+            {{ I18nT('mkcert.generateAll') }}
+          </el-button>
         </div>
       </div>
     </template>
     <template #default>
-      <template v-if="MkCertStore.installing">
+      <template v-if="MkCertStore.installing && MkCertStore.mode === 'install'">
         <div class="w-full h-full overflow-hidden p-5">
           <div ref="xtermDom" class="w-full h-full overflow-hidden"></div>
+        </div>
+      </template>
+      <template v-else-if="MkCertStore.installing && MkCertStore.mode === 'generate'">
+        <div class="w-full h-full overflow-hidden p-5">
+          <div class="flex items-center gap-2 mb-3">
+            <el-icon class="is-loading"><Loading /></el-icon>
+            <span>{{ I18nT('mkcert.batchRunning') }}</span>
+          </div>
         </div>
       </template>
       <template v-else-if="currentVersion">
@@ -43,6 +58,12 @@
 
           <!-- SSL hosts list -->
           <template v-else>
+            <div v-if="summary" class="mx-4 mt-4 text-sm">
+              <span
+                :class="summary.fail > 0 ? 'text-amber-500' : 'text-emerald-500'"
+                v-text="summary.text"
+              ></span>
+            </div>
             <div
               v-for="host in sslHosts"
               :key="host.name"
@@ -50,9 +71,23 @@
             >
               <div class="flex items-center justify-between mb-3">
                 <span class="font-semibold text-base">{{ host.name }}</span>
-                <el-button type="primary" size="small" @click="doGenerate(host)">
-                  {{ I18nT('common.action.generate') }}
-                </el-button>
+                <div class="flex items-center gap-2">
+                  <span
+                    v-if="resultOf(host)"
+                    class="text-xs"
+                    :class="resultOf(host)!.ok ? 'text-emerald-500' : 'text-red-500'"
+                  >
+                    {{ resultOf(host)!.ok ? I18nT('mkcert.batchOk') : I18nT('mkcert.batchFail') }}
+                  </span>
+                  <el-button
+                    type="primary"
+                    size="small"
+                    :disabled="MkCertStore.installing"
+                    @click="doGenerate(host)"
+                  >
+                    {{ I18nT('common.action.generate') }}
+                  </el-button>
+                </div>
               </div>
 
               <!-- Cert/Key paths -->
@@ -73,6 +108,14 @@
                     >{{ host.ssl?.key || keyDefault(host) }}</span
                   >
                 </div>
+              </div>
+
+              <!-- Per-host failure reason -->
+              <div
+                v-if="resultOf(host) && !resultOf(host)!.ok"
+                class="text-xs text-red-500 break-all"
+              >
+                {{ resultOf(host)!.error }}
               </div>
             </div>
           </template>
@@ -103,6 +146,7 @@
   import { ServiceActionStore } from '@/components/ServiceManager/EXT/store'
   import { shell } from '@/util/NodeFn'
   import { join } from '@/util/path-browserify'
+  import { Loading } from '@element-plus/icons-vue'
 
   ServiceActionStore.fetchPath()
 
@@ -151,7 +195,7 @@
   )
 
   const doInstallCA = () => {
-    MkCertStore.installCA(xtermDom as any, currentVersion.value.bin)
+    MkCertStore.installCA(xtermDom as any, currentVersion.value!.bin)
   }
 
   const sslHosts = computed(() => {
@@ -167,6 +211,28 @@
   }
 
   const doGenerate = (host: AppHost) => {
-    MkCertStore.generateCert(host, xtermDom as any, currentVersion.value.bin)
+    MkCertStore.generateCert(host, xtermDom as any, currentVersion.value!.bin)
   }
+
+  const doGenerateAll = () => {
+    MkCertStore.generateCertsBulk([...sslHosts.value], xtermDom as any, currentVersion.value!.bin)
+  }
+
+  const resultOf = (host: AppHost) => {
+    return MkCertStore.bulkResults.find((r) => r.hostId === host.id)
+  }
+
+  const summary = computed(() => {
+    const list = MkCertStore.bulkResults
+    if (!list.length) {
+      return null
+    }
+    const ok = list.filter((r) => r.ok).length
+    const fail = list.length - ok
+    return {
+      ok,
+      fail,
+      text: I18nT('mkcert.batchSummary', { ok, fail })
+    }
+  })
 </script>

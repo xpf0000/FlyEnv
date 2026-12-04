@@ -8,5 +8,10 @@
   "installCA": "CA をインストール",
   "carootLabel": "CA ルートパス",
   "certificates": "証明書",
-  "noSSLHosts": "SSLが有効なホストがありません。最初にホストでSSLを有効にしてください。"
+  "noSSLHosts": "SSLが有効なホストがありません。最初にホストでSSLを有効にしてください。",
+  "generateAll": "すべて生成",
+  "batchRunning": "証明書を生成中…",
+  "batchOk": "生成済み",
+  "batchFail": "失敗",
+  "batchSummary": "成功 {ok}、失敗 {fail}"
 }

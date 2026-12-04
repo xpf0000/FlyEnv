@@ -8,5 +8,10 @@
   "installCA": "تثبيت CA",
   "carootLabel": "مسار جذر CA",
   "certificates": "الشهادات",
-  "noSSLHosts": "لا توجد مضيفات مفعّل عليها SSL. فعّل SSL على مضيف أولاً."
+  "noSSLHosts": "لا توجد مضيفات مفعّل عليها SSL. فعّل SSL على مضيف أولاً.",
+  "generateAll": "توليد الكل",
+  "batchRunning": "جاري توليد الشهادات…",
+  "batchOk": "تم التوليد",
+  "batchFail": "فشل",
+  "batchSummary": "نجح {ok}، فشل {fail}"
 }
