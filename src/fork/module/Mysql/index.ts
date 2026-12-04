@@ -1,3 +1,4 @@
+import { configureAccountSession } from './AccountSession'
 import { macPortsInstallBase } from './MacPortsResources'
 import { join, basename, dirname, isAbsolute, resolve as resolvePath } from 'path'
 import { execFile } from 'node:child_process'
@@ -1375,6 +1376,7 @@ sql-mode=NO_ENGINE_SUBSTITUTION`
       let userExists = false
 
       try {
+        await configureAccountSession(connection)
         await connection.query('FLUSH PRIVILEGES')
         // 1. 创建数据库
         await connection.query(

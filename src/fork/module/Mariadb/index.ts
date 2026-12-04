@@ -1,3 +1,4 @@
+import { configureAccountSession } from '../Mysql/AccountSession'
 import { macPortsInstallBase } from '../Mysql/MacPortsResources'
 import { createRequire } from 'node:module'
 import { join, basename, dirname, isAbsolute, resolve as resolvePath } from 'path'
@@ -1251,6 +1252,7 @@ datadir=${dataDir}`
       let userExists = false
 
       try {
+        await configureAccountSession(connection)
         await connection.query('FLUSH PRIVILEGES')
         // 1. 创建数据库
         await connection.query(
