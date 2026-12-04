@@ -56,45 +56,39 @@
             </li>
           </template>
         </el-popover>
-        <el-popover
-          ref="expandPopoverRef"
-          width="auto"
+        <el-tooltip
+          ref="expandTooltipRef"
           :show-after="800"
           :placement="appStore.asideExpanded ? 'bottom' : 'right'"
-          popper-class="app-popover-min-w-auto"
+          :disabled="!expandEnable"
+          effect="light"
+          :content="
+            appStore.asideExpanded ? I18nT('aside.collapseSidebar') : I18nT('aside.expandSidebar')
+          "
         >
-          <template #default>
-            <span>{{
-              appStore.asideExpanded ? I18nT('aside.collapseSidebar') : I18nT('aside.expandSidebar')
-            }}</span>
-          </template>
-          <template #reference>
-            <li
-              :class="{
-                'opacity-40 cursor-not-allowed': !expandEnable,
-                'cursor-pointer hover:text-yellow-500': expandEnable
-              }"
-              @click.stop="asideExpandChange"
-            >
-              <template v-if="appStore.asideExpanded">
-                <yb-icon
-                  class="p-[1px]"
-                  :svg="import('@/svg/fold.svg?raw')"
-                  width="24"
-                  height="24"
-                />
-              </template>
-              <template v-else>
-                <yb-icon
-                  class="p-[4px]"
-                  :svg="import('@/svg/expand.svg?raw')"
-                  width="24"
-                  height="24"
-                />
-              </template>
-            </li>
-          </template>
-        </el-popover>
+          <li
+            :class="{
+              'opacity-40 cursor-not-allowed': !expandEnable,
+              'cursor-pointer hover:text-yellow-500': expandEnable
+            }"
+            @click.stop="asideExpandChange"
+          >
+            <yb-icon
+              v-if="appStore.asideExpanded"
+              class="p-[1px]"
+              :svg="import('@/svg/fold.svg?raw')"
+              width="24"
+              height="24"
+            />
+            <yb-icon
+              v-else
+              class="p-[4px]"
+              :svg="import('@/svg/expand.svg?raw')"
+              width="24"
+              height="24"
+            />
+          </li>
+        </el-tooltip>
       </ul>
       <el-scrollbar>
         <ul class="menu top-menu" @mouseover="onMenuMouseOver" @mouseleave="onMenuMouseLeave">
@@ -170,7 +164,7 @@
   import type { ModuleCustomer } from '@/core/ModuleCustomer'
   import type { CallbackFn } from '@shared/app'
   import { BrewStore } from '@/store/brew'
-  import { ElMessageBox, type PopoverInstance } from 'element-plus'
+  import { ElMessageBox, type TooltipInstance } from 'element-plus'
   import { StartupGroupManager } from '@/components/StartupGroup/class/StartupGroupManager'
   import { buildStartupGroupTrayItems } from '@/components/StartupGroup/tray'
   import type { StartupGroup } from '@/components/StartupGroup/class/StartupGroup'
@@ -904,10 +898,10 @@
     canExpand.value = width >= 960
   }
 
-  const expandPopoverRef = ref<PopoverInstance>()
+  const expandTooltipRef = ref<TooltipInstance>()
 
   const asideExpandChange = () => {
-    expandPopoverRef.value?.hide()
+    expandTooltipRef.value?.onClose(undefined, 0)
     if (!canExpand.value && !appStore.asideExpanded) {
       return
     }
@@ -947,17 +941,14 @@
     sidebarTooltipVisible.value = false
   }
 
-  watch(
-    () => appStore.asideExpanded,
-    (expanded) => {
-      expandPopoverRef.value?.hide()
-      if (expanded) {
-        sidebarTooltipVisible.value = false
-        sidebarTooltipText.value = ''
-        sidebarTooltipRef.value = undefined
-      }
+  watch([() => appStore.asideExpanded, expandEnable], ([expanded]) => {
+    expandTooltipRef.value?.onClose(undefined, 0)
+    if (expanded) {
+      sidebarTooltipVisible.value = false
+      sidebarTooltipText.value = ''
+      sidebarTooltipRef.value = undefined
     }
-  )
+  })
 
   onMounted(() => {
     checkAppWidth()
