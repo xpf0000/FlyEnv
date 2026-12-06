@@ -20,5 +20,6 @@
   "initDBDataDirSuccess": "Inicjalizacja folderu danych powiodła się, ścieżka folderu danych: {dir}",
   "initDBDataDirFail": "Inicjalizacja folderu danych nie powiodła się, powód: {error}",
   "newProjectFail": "Nie udało się utworzyć nowego projektu",
-  "processListFail": "Pobieranie listy procesów nie powiodło się. Proszę zainstalować pomocnika FlyEnv"
+  "processListFail": "Pobieranie listy procesów nie powiodło się. Proszę zainstalować pomocnika FlyEnv",
+  "postgresPortExcludedHint": "PostgreSQL could not bind port {port}: Windows has likely reserved it for Hyper-V / WinNAT. Run {command} to list reserved port ranges; if {port} appears there, switch to another port in Settings → Module → PostgreSQL and try again."
 }

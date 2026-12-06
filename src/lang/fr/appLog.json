@@ -20,5 +20,6 @@
   "initDBDataDirSuccess": "Création du répertoire des données réussi, chemin du répertoire des données : {dir}",
   "initDBDataDirFail": "Échec création du répertoire des données, raison : {error}",
   "newProjectFail": "Échec de la création d'un nouveau projet",
-  "processListFail": "La récupération de la liste de processus a échoué. Veuillez installer FlyEnv Helper"
+  "processListFail": "La récupération de la liste de processus a échoué. Veuillez installer FlyEnv Helper",
+  "postgresPortExcludedHint": "PostgreSQL could not bind port {port}: Windows has likely reserved it for Hyper-V / WinNAT. Run {command} to list reserved port ranges; if {port} appears there, switch to another port in Settings → Module → PostgreSQL and try again."
 }

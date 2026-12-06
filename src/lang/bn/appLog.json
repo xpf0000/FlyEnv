@@ -20,5 +20,6 @@
   "initDBDataDirSuccess": "ডেটা ফোল্ডার ইনিশিয়ালাইজেশন সফল, ডেটা ফোল্ডার পাথ: {dir}",
   "initDBDataDirFail": "ডেটা ফোল্ডার ইনিশিয়ালাইজেশন ব্যর্থ, কারণ: {error}",
   "newProjectFail": "নতুন প্রজেক্ট তৈরি করতে ব্যর্থ",
-  "processListFail": "প্রক্রিয়া তালিকা আনতে ব্যর্থ। অনুগ্রহ করে FlyEnv Helper ইনস্টল করুন"
+  "processListFail": "প্রক্রিয়া তালিকা আনতে ব্যর্থ। অনুগ্রহ করে FlyEnv Helper ইনস্টল করুন",
+  "postgresPortExcludedHint": "PostgreSQL could not bind port {port}: Windows has likely reserved it for Hyper-V / WinNAT. Run {command} to list reserved port ranges; if {port} appears there, switch to another port in Settings → Module → PostgreSQL and try again."
 }

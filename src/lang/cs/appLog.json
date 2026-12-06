@@ -20,5 +20,6 @@
   "initDBDataDirSuccess": "Inicializace složky dat úspěšná, cesta ke složce dat: {dir}",
   "initDBDataDirFail": "Inicializace složky dat selhala, důvod: {error}",
   "newProjectFail": "Vytvoření nového projektu se nezdařilo",
-  "processListFail": "Načítání seznamu procesů se nezdařilo. Nainstalujte FlyEnv Helper"
+  "processListFail": "Načítání seznamu procesů se nezdařilo. Nainstalujte FlyEnv Helper",
+  "postgresPortExcludedHint": "PostgreSQL could not bind port {port}: Windows has likely reserved it for Hyper-V / WinNAT. Run {command} to list reserved port ranges; if {port} appears there, switch to another port in Settings → Module → PostgreSQL and try again."
 }

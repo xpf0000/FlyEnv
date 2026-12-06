@@ -20,5 +20,6 @@
   "initDBDataDirSuccess": "初始化数据文件夹成功, 数据文件夹路径: {dir}",
   "initDBDataDirFail": "初始化数据文件夹失败, 原因: {error}",
   "newProjectFail": "创建新项目失败",
-  "processListFail": "进程列表获取失败, 请先安装帮助程序"
+  "processListFail": "进程列表获取失败, 请先安装帮助程序",
+  "postgresPortExcludedHint": "PostgreSQL 端口 {port} 无法绑定，Windows 很可能已把它划入系统保留段（Hyper-V / WinNAT）。执行 {command} 可查看被保留的端口段；若 {port} 在其中，请在“设置 → 模块 → PostgreSQL”里改用其他端口后重试。"
 }

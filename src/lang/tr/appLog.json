@@ -20,5 +20,6 @@
   "initDBDataDirSuccess": "Veri klasörü başarıyla başlatıldı, klasör yolu: {dir}",
   "initDBDataDirFail": "Veri klasörü başlatılamadı, neden: {error}",
   "newProjectFail": "Yeni proje oluşturulamadı",
-  "processListFail": "İşlem listesi alınamadı. Lütfen FlyEnv Helper'ı yükleyin"
+  "processListFail": "İşlem listesi alınamadı. Lütfen FlyEnv Helper'ı yükleyin",
+  "postgresPortExcludedHint": "PostgreSQL could not bind port {port}: Windows has likely reserved it for Hyper-V / WinNAT. Run {command} to list reserved port ranges; if {port} appears there, switch to another port in Settings → Module → PostgreSQL and try again."
 }
