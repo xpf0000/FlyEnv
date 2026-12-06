@@ -8,5 +8,9 @@
   "installCA": "CA quraşdır",
   "carootLabel": "CA kök yolu",
   "certificates": "Sertifikatlar",
-  "noSSLHosts": "SSL aktiv edilmiş host yoxdur. Əvvəlcə hostda SSL-i aktiv edin."
+  "noSSLHosts": "SSL aktiv edilmiş host yoxdur. Əvvəlcə hostda SSL-i aktiv edin.",
+  "generateAll": "Hamısını yarat",
+  "batchOk": "Yaradıldı",
+  "batchFail": "Uğursuz",
+  "batchSummary": "{ok} uğurlu, {fail} uğursuz"
 }

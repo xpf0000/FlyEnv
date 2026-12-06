@@ -8,5 +8,9 @@
   "installCA": "Installer l'AC",
   "carootLabel": "Chemin racine de l’AC",
   "certificates": "Certificats",
-  "noSSLHosts": "Aucun hôte avec SSL activé. Activez SSL sur un hôte d'abord."
+  "noSSLHosts": "Aucun hôte avec SSL activé. Activez SSL sur un hôte d'abord.",
+  "generateAll": "Tout générer",
+  "batchOk": "Généré",
+  "batchFail": "Échec",
+  "batchSummary": "{ok} réussis, {fail} échoués"
 }

@@ -11,6 +11,14 @@ import { loadIsolated } from './helpers/load-isolated'
 
 const root = join(import.meta.dirname, '..')
 const componentsDir = join(root, 'src', 'render', 'components')
+
+const certsPage = readFileSync(join(componentsDir, 'MkCert/Certs.vue'), 'utf8')
+const mkcertStore = readFileSync(join(componentsDir, 'MkCert/MkCertStore.ts'), 'utf8')
+assert.doesNotMatch(certsPage, /IPC\.send|new XTerm/)
+assert.match(certsPage, /MkCertStore\.generateCerts\(\[host\]/)
+assert.match(certsPage, /MkCertStore\.generateCerts\(sslHosts\.value/)
+assert.match(mkcertStore, /await terminal\.send\(commands\)/)
+
 const agentsSource = readFileSync(join(root, 'AGENTS.md'), 'utf-8')
 const packageJson = JSON.parse(readFileSync(join(root, 'package.json'), 'utf-8'))
 const englishCommon = JSON.parse(

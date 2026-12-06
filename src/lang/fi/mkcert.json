@@ -8,5 +8,9 @@
   "installCA": "Asenna CA",
   "carootLabel": "Ca Juuren Polku",
   "certificates": "Sertifikaatit",
-  "noSSLHosts": "Ei palvelimia, joissa SSL on käytössä. Ota SSL käyttöön ensin palvelimella."
+  "noSSLHosts": "Ei palvelimia, joissa SSL on käytössä. Ota SSL käyttöön ensin palvelimella.",
+  "generateAll": "Luo kaikki",
+  "batchOk": "Luotu",
+  "batchFail": "Epäonnistui",
+  "batchSummary": "{ok} onnistui, {fail} epäonnistui"
 }

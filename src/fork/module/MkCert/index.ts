@@ -9,6 +9,7 @@ import TaskQueue from '../../TaskQueue'
 import type { OnlineVersionItem, SoftInstalled } from '@shared/app'
 import { isMacOS, isWindows } from '@shared/utils'
 import { execPromiseWithEnv } from '@shared/child-process'
+import { prepareBatch, finishBatch, type MkcertHostItem, type PreparedSite } from './batch'
 
 class MkCertBase extends Base {
   constructor() {
@@ -134,6 +135,14 @@ class MkCertBase extends Base {
         resolve({ caroot: '' })
       }
     })
+  }
+
+  prepareCerts(bin: string, hosts: MkcertHostItem[]) {
+    return new ForkPromise(async (resolve) => resolve(await prepareBatch(bin, hosts)))
+  }
+
+  finishCerts(sites: PreparedSite[], terminalError?: string) {
+    return new ForkPromise(async (resolve) => resolve(await finishBatch(sites, terminalError)))
   }
 
   getConfigFiles(_version?: SoftInstalled): Array<{ name: string; path: string }> {

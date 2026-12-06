@@ -8,5 +8,9 @@
   "installCA": "Nainštalovať CA",
   "carootLabel": "Cesta ku koreňovému certifikátu CA",
   "certificates": "Certifikáty",
-  "noSSLHosts": "Žiadne hostiteľe s povoleným SSL. Najprv povoľte SSL pre hostiteľa."
+  "noSSLHosts": "Žiadne hostiteľe s povoleným SSL. Najprv povoľte SSL pre hostiteľa.",
+  "generateAll": "Vygenerovať všetko",
+  "batchOk": "Vygenerované",
+  "batchFail": "Zlyhalo",
+  "batchSummary": "{ok} úspešných, {fail} zlyhalo"
 }

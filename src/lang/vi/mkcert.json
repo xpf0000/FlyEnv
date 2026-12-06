@@ -8,5 +8,9 @@
   "installCA": "Cài đặt CA",
   "carootLabel": "Đường dẫn CA Root",
   "certificates": "Chứng chỉ",
-  "noSSLHosts": "Không có host nào được bật SSL. Vui lòng bật SSL trên một host trước."
+  "noSSLHosts": "Không có host nào được bật SSL. Vui lòng bật SSL trên một host trước.",
+  "generateAll": "Tạo tất cả",
+  "batchOk": "Đã tạo",
+  "batchFail": "Thất bại",
+  "batchSummary": "{ok} thành công, {fail} thất bại"
 }

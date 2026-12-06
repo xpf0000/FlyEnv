@@ -8,5 +8,9 @@
   "installCA": "Instaliraj CA",
   "carootLabel": "Putanja CA Root-a",
   "certificates": "Certifikati",
-  "noSSLHosts": "Nema hostova s omogućenim SSL-om. Prvo omogućite SSL na hostu."
+  "noSSLHosts": "Nema hostova s omogućenim SSL-om. Prvo omogućite SSL na hostu.",
+  "generateAll": "Generiraj sve",
+  "batchOk": "Generirano",
+  "batchFail": "Neuspjelo",
+  "batchSummary": "{ok} uspješno, {fail} neuspješno"
 }

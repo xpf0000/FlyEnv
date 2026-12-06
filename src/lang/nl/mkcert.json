@@ -8,5 +8,9 @@
   "installCA": "Installeer CA",
   "carootLabel": "CA Root Pad",
   "certificates": "Certificaten",
-  "noSSLHosts": "Geen hosts met SSL ingeschakeld. Schakel SSL eerst in op een host."
+  "noSSLHosts": "Geen hosts met SSL ingeschakeld. Schakel SSL eerst in op een host.",
+  "generateAll": "Alles genereren",
+  "batchOk": "Gegenereerd",
+  "batchFail": "Mislukt",
+  "batchSummary": "{ok} geslaagd, {fail} mislukt"
 }

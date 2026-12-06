@@ -8,5 +8,9 @@
   "installCA": "CA ইনস্টল করুন",
   "carootLabel": "CA রুট পথ",
   "certificates": "সার্টিফিকেট",
-  "noSSLHosts": "SSL সক্রিয় করা কোনো হোস্ট নেই। আগে একটি হোস্টে SSL সক্রিয় করুন।"
+  "noSSLHosts": "SSL সক্রিয় করা কোনো হোস্ট নেই। আগে একটি হোস্টে SSL সক্রিয় করুন।",
+  "generateAll": "সব তৈরি করুন",
+  "batchOk": "তৈরি হয়েছে",
+  "batchFail": "ব্যর্থ",
+  "batchSummary": "{ok} সফল, {fail} ব্যর্থ"
 }

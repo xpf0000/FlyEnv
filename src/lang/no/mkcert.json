@@ -8,5 +8,9 @@
   "installCA": "Installer CA",
   "carootLabel": "CA Rotbane",
   "certificates": "Sertifikater",
-  "noSSLHosts": "Ingen verter med SSL aktivert. Aktiver SSL på en vert først."
+  "noSSLHosts": "Ingen verter med SSL aktivert. Aktiver SSL på en vert først.",
+  "generateAll": "Generer alle",
+  "batchOk": "Generert",
+  "batchFail": "Mislyktes",
+  "batchSummary": "{ok} vellykket, {fail} mislyktes"
 }

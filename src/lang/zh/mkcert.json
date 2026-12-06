@@ -8,5 +8,9 @@
   "installCA": "安装 CA",
   "carootLabel": "CA 根目录",
   "certificates": "证书",
-  "noSSLHosts": "没有启用 SSL 的主机，请先为主机启用 SSL。"
+  "noSSLHosts": "没有启用 SSL 的主机，请先为主机启用 SSL。",
+  "generateAll": "全部生成",
+  "batchOk": "已生成",
+  "batchFail": "失败",
+  "batchSummary": "成功 {ok}，失败 {fail}"
 }

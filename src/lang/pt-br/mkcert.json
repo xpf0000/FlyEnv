@@ -8,5 +8,9 @@
   "installCA": "Instalar CA",
   "carootLabel": "Caminho raiz da CA",
   "certificates": "Certificados",
-  "noSSLHosts": "Nenhum host com SSL habilitado. Ativar SSL em um host primeiro."
+  "noSSLHosts": "Nenhum host com SSL habilitado. Ativar SSL em um host primeiro.",
+  "generateAll": "Gerar todos",
+  "batchOk": "Gerado",
+  "batchFail": "Falhou",
+  "batchSummary": "{ok} com sucesso, {fail} com falha"
 }

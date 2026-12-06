@@ -8,5 +8,9 @@
   "installCA": "安裝 CA",
   "carootLabel": "CA 根目錄",
   "certificates": "憑證",
-  "noSSLHosts": "沒有啟用 SSL 的主機，請先為主機啟用 SSL。"
+  "noSSLHosts": "沒有啟用 SSL 的主機，請先為主機啟用 SSL。",
+  "generateAll": "全部產生",
+  "batchOk": "已產生",
+  "batchFail": "失敗",
+  "batchSummary": "成功 {ok}，失敗 {fail}"
 }

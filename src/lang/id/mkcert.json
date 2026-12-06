@@ -8,5 +8,9 @@
   "installCA": "Instal CA",
   "carootLabel": "Path Root CA",
   "certificates": "Sertifikat",
-  "noSSLHosts": "Tidak ada host dengan SSL yang diaktifkan. Aktifkan SSL pada host terlebih dahulu."
+  "noSSLHosts": "Tidak ada host dengan SSL yang diaktifkan. Aktifkan SSL pada host terlebih dahulu.",
+  "generateAll": "Buat semua",
+  "batchOk": "Dibuat",
+  "batchFail": "Gagal",
+  "batchSummary": "{ok} berhasil, {fail} gagal"
 }

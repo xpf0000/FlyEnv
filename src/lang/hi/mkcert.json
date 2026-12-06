@@ -8,5 +8,9 @@
   "installCA": "CA इंस्टॉल करें",
   "carootLabel": "CA रूट पथ",
   "certificates": "प्रमाणपत्र",
-  "noSSLHosts": "SSL सक्षम वाले कोई hosts नहीं हैं। पहले किसी host पर SSL सक्षम करें।"
+  "noSSLHosts": "SSL सक्षम वाले कोई hosts नहीं हैं। पहले किसी host पर SSL सक्षम करें।",
+  "generateAll": "सभी बनाएँ",
+  "batchOk": "बन गया",
+  "batchFail": "विफल",
+  "batchSummary": "{ok} सफल, {fail} विफल"
 }

@@ -8,5 +8,9 @@
   "installCA": "Installer CA",
   "carootLabel": "Cas Rod Sti",
   "certificates": "Certifikater",
-  "noSSLHosts": "Ingen værter med SSL aktiveret. Aktiver SSL på en vært først."
+  "noSSLHosts": "Ingen værter med SSL aktiveret. Aktiver SSL på en vært først.",
+  "generateAll": "Generér alle",
+  "batchOk": "Genereret",
+  "batchFail": "Mislykkedes",
+  "batchSummary": "{ok} lykkedes, {fail} mislykkedes"
 }

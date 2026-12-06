@@ -8,5 +8,9 @@
   "installCA": "Установить CA",
   "carootLabel": "Корневой путь ЦС",
   "certificates": "Сертификаты",
-  "noSSLHosts": "Нет хостов с включенным SSL. Сначала включите SSL на хосте."
+  "noSSLHosts": "Нет хостов с включенным SSL. Сначала включите SSL на хосте.",
+  "generateAll": "Создать все",
+  "batchOk": "Создано",
+  "batchFail": "Ошибка",
+  "batchSummary": "{ok} успешно, {fail} с ошибкой"
 }

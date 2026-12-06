@@ -8,5 +8,9 @@
   "installCA": "نصب CA",
   "carootLabel": "مسیر ریشه CA",
   "certificates": "گواهی‌ها",
-  "noSSLHosts": "هیچ هاستی با SSL فعال وجود ندارد. ابتدا SSL را برای یک هاست فعال کنید."
+  "noSSLHosts": "هیچ هاستی با SSL فعال وجود ندارد. ابتدا SSL را برای یک هاست فعال کنید.",
+  "generateAll": "تولید همه",
+  "batchOk": "تولید شد",
+  "batchFail": "ناموفق",
+  "batchSummary": "{ok} موفق، {fail} ناموفق"
 }

@@ -8,5 +8,9 @@
   "installCA": "CA Yükle",
   "carootLabel": "CA Kök Yolu",
   "certificates": "Sertifikalar",
-  "noSSLHosts": "SSL etkin olan host yok. Önce bir hostta SSL'i etkinleştirin."
+  "noSSLHosts": "SSL etkin olan host yok. Önce bir hostta SSL'i etkinleştirin.",
+  "generateAll": "Tümünü oluştur",
+  "batchOk": "Oluşturuldu",
+  "batchFail": "Başarısız",
+  "batchSummary": "{ok} başarılı, {fail} başarısız"
 }
