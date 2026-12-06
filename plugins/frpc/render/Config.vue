@@ -13,7 +13,7 @@
         type="textarea"
         :rows="20"
         :disabled="frpcController.working"
-        aria-label="frpc TOML 配置"
+        :aria-label="t('tomlConfig')"
         spellcheck="false"
         class="font-mono"
       />
@@ -32,6 +32,7 @@
 </template>
 
 <script lang="ts" setup>
+  import { t } from '../../frp-shared/lang/render'
   import { onBeforeUnmount, onMounted, ref } from 'vue'
   import { I18nT } from '@lang/index'
   import { frpcController } from './controller'

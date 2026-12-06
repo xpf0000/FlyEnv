@@ -1,3 +1,5 @@
+import { english } from '../frp-shared/lang'
+
 export const frpcModuleId = 'frpc'
 export const configName = 'frpc.toml'
 /** 记录当前用于启动的配置文件 */
@@ -12,15 +14,6 @@ export const errorLogName = 'frpc-start-error.log'
  */
 export const proxyTypes = ['tcp', 'udp', 'http', 'https', 'tcpmux'] as const
 export type ProxyType = (typeof proxyTypes)[number]
-
-/** 界面展示名：tcpmux 对用户不够直观，按用途显示 */
-export const proxyTypeLabel: Record<ProxyType, string> = {
-  tcp: 'tcp',
-  udp: 'udp',
-  http: 'http',
-  https: 'https',
-  tcpmux: 'tcp域名分流'
-}
 
 export const proxyNeedsDomain = (type: ProxyType) =>
   type === 'http' || type === 'https' || type === 'tcpmux'
@@ -41,50 +34,50 @@ export type ProxyRow = {
   multiplexer: string
 }
 
-const port = (value: unknown, label: string) => {
+const port = (value: unknown, label: string, t: typeof english) => {
   const num = Number(value)
-  if (!Number.isInteger(num) || num < 1 || num > 65535) throw new Error(`${label}必须是 1-65535`)
+  if (!Number.isInteger(num) || num < 1 || num > 65535) throw new Error(t('portRange', { label }))
   return num
 }
 
 /** 写入 [[proxies]] 前的字段归一化与校验 */
-export function normalizeProxy(input: Partial<ProxyRow>): ProxyRow {
+export function normalizeProxy(input: Partial<ProxyRow>, t = english): ProxyRow {
   const name = String(input.name ?? '').trim()
-  if (!name) throw new Error('代理名称不能为空')
-  if (!/^[\w.-]+$/.test(name)) throw new Error('代理名称只能包含字母、数字、下划线、点和中划线')
+  if (!name) throw new Error(t('nameRequired'))
+  if (!/^[\w.-]+$/.test(name)) throw new Error(t('invalidName'))
   const type = (input.type ?? 'tcp') as ProxyType
-  if (!proxyTypes.includes(type)) throw new Error(`不支持的代理类型：${type}`)
+  if (!proxyTypes.includes(type)) throw new Error(t('unknownType', { type }))
   const localIP = String(input.localIP ?? '127.0.0.1').trim() || '127.0.0.1'
-  if (!/^[\w.:%-]+$/.test(localIP)) throw new Error('本地 IP 格式不正确')
+  if (!/^[\w.:%-]+$/.test(localIP)) throw new Error(t('invalidIp'))
 
   const domains = (Array.isArray(input.customDomains) ? input.customDomains : [])
     .map((item) => String(item ?? '').trim())
     .filter(Boolean)
   if (proxyNeedsDomain(type) && !domains.length) {
-    throw new Error(`${type} 类型必须填写至少一个域名`)
+    throw new Error(t('domainRequired', { type }))
   }
   if (!proxyNeedsDomain(type) && domains.length) {
-    throw new Error(`frp 的 ${type} 类型不支持 customDomains，请改用 http 或 https`)
+    throw new Error(t('domainsUnsupported', { type }))
   }
   for (const domain of domains) {
-    if (/\s/.test(domain) || domain.includes('://')) throw new Error(`域名格式不正确：${domain}`)
+    if (/\s/.test(domain) || domain.includes('://')) throw new Error(t('invalidDomain', { domain }))
   }
 
   const crtPath = String(input.crtPath ?? '').trim()
   const keyPath = String(input.keyPath ?? '').trim()
-  if (!!crtPath !== !!keyPath) throw new Error('证书 crt 与 key 必须同时填写')
-  if ((crtPath || keyPath) && type !== 'https') throw new Error('只有 https 类型支持自定义证书')
+  if (!!crtPath !== !!keyPath) throw new Error(t('certPair'))
+  if ((crtPath || keyPath) && type !== 'https') throw new Error(t('certNeedsHttps'))
   const multiplexer = type === 'tcpmux' ? String(input.multiplexer || 'httpconnect').trim() : ''
   if (type === 'tcpmux' && multiplexer !== 'httpconnect') {
-    throw new Error('tcpmux 目前只支持 httpconnect 复用协议')
+    throw new Error(t('muxProtocol'))
   }
 
   return {
     name,
     type,
     localIP,
-    localPort: port(input.localPort, '本地端口'),
-    remotePort: proxyNeedsRemotePort(type) ? port(input.remotePort, '远程端口') : 0,
+    localPort: port(input.localPort, t('localPort'), t),
+    remotePort: proxyNeedsRemotePort(type) ? port(input.remotePort, t('remotePort'), t) : 0,
     customDomains: domains,
     crtPath,
     keyPath,
@@ -122,19 +115,19 @@ export function proxyToToml(proxy: ProxyRow): string {
   return lines.join('\n')
 }
 
-export const defaultConfig = (): string =>
+export const defaultConfig = (t = english): string =>
   [
-    '# frpc 配置（TOML）。修改后保存，服务运行中保存会自动重启。',
+    t('configComment'),
     'serverAddr = "127.0.0.1"',
     'serverPort = 7000',
     '',
-    '# 必须与 frps 的 auth.token 一致',
+    t('tokenComment'),
     'auth.method = "token"',
     'auth.token = ""',
     '',
     'log.to = "console"',
     'log.level = "info"',
-    '# 关闭 ANSI 颜色码，否则日志查看器会残留 1;34m / 0m 之类的转义片段',
+    t('logComment'),
     'log.disablePrintColor = true',
     ''
   ].join('\n')

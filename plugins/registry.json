@@ -64,7 +64,7 @@
       ],
       "artifact": {
         "url": "",
-        "sha256": "7a70212c49f3de8eaf7ec7e2df29a1993ce415f7da84f5658572ef5065ec6da5"
+        "sha256": "53bd89f049b7835aecbb136b3d38434ab6205d502b079b8d95021b9ad941c29f"
       },
       "official": true
     },
@@ -98,7 +98,7 @@
       ],
       "artifact": {
         "url": "",
-        "sha256": "6a1583c0338b253c880b88cef8c779706205cf4a87b490c957efa9fe8ebd77bd"
+        "sha256": "0f4122c2ee8ad4aaf95e0479fe0000b9f9f866e5f6e274173fb7ceaa7e7a717e"
       },
       "official": true
     },
@@ -132,7 +132,7 @@
       ],
       "artifact": {
         "url": "",
-        "sha256": "21fb357ed855263ef8a7ae2e943af77c3a116a85e699a1e9f39b41b789b462d3"
+        "sha256": "aeaeb2674d6e446c4a374d3e707678c527e8045161c5a62d7fc9a3daf164cf13"
       },
       "official": true
     },
@@ -164,7 +164,7 @@
       ],
       "artifact": {
         "url": "",
-        "sha256": "8886d50995945ef32f7b415ff3b9ddf38588b09c3cf84b6510c7e03d38441de5"
+        "sha256": "59454a5f240d20a0758c6d340f8fc4d4f389689c4199705ec0bfc83ea4014e66"
       },
       "official": true
     },
@@ -196,7 +196,7 @@
       ],
       "artifact": {
         "url": "",
-        "sha256": "7489c70fd5f1e4f4c8bbf705dc1c5cae0d17338f63b10e62a7a4b34102ac2308"
+        "sha256": "25f5ff031c962c7db766c8a8013e6b3d085707cac621a6fcf48f212b898cec50"
       },
       "official": true
     },
@@ -230,7 +230,7 @@
       ],
       "artifact": {
         "url": "",
-        "sha256": "2d4798cf2c0a705f822ed80d9159838e4063f58cdd9864ed125b9d9b73a9f817"
+        "sha256": "939590c5fbf8a9581f2d3f27f8885436eb5950e33f8b121269d59d4ad23e1b40"
       },
       "official": true
     },
@@ -264,7 +264,7 @@
       ],
       "artifact": {
         "url": "",
-        "sha256": "3baafb45af5545d48ee461f062348faafa4942af8b39172b97f233edb7458c6e"
+        "sha256": "b10e1aec958268e64a5de347bdc0851687e9c352e87dcc1e809c59931cf6c5cb"
       },
       "official": true
     },
@@ -298,7 +298,7 @@
       ],
       "artifact": {
         "url": "",
-        "sha256": "49c57fc43301cf3e9401f289101a254944255ea0b3d10cfcd591b92c980ce7b0"
+        "sha256": "28229fe999e0efac766f1d33306a8ccec98e5e91855bc1e8f6bc712c1ef3eac1"
       },
       "official": true
     },
@@ -332,7 +332,7 @@
       ],
       "artifact": {
         "url": "",
-        "sha256": "c9c214229f08ee269206967fddb93396a2d6078b26a81e6bd5cde41504bd9285"
+        "sha256": "f7d1281668e00051178bdedea1c8559aac08b793dbf28ce7af0df2ee1061c207"
       },
       "official": true
     },
@@ -365,7 +365,7 @@
       ],
       "artifact": {
         "url": "",
-        "sha256": "79d704be0b47ab8dc64ef36eb874d87068e91b1646be2d6a4786b72c10e66a4c"
+        "sha256": "c47bbcb7117b7929766fbc988f3ec0eaf89be665556c038417017f59317a1863"
       },
       "official": true
     },
@@ -399,7 +399,7 @@
       ],
       "artifact": {
         "url": "",
-        "sha256": "10e1e5f252651ed2c8853943e7464c4dd7d921f692735aed75814683c1d4b70c"
+        "sha256": "06b6f13a5705147ab4d936b4dfc6f820824ce9e95f463b7a00f8fe081a8d717b"
       },
       "official": true
     },
@@ -407,7 +407,7 @@
       "apiVersion": 1,
       "id": "frpc",
       "name": "frp Client",
-      "version": "0.4.6",
+      "version": "0.4.7",
       "description": {
         "en": "frp client (frpc). Connects local services to an frps server for NAT traversal.",
         "zh": "frp 客户端（frpc）。把本地服务映射到 frps 服务端，实现内网穿透。"
@@ -433,7 +433,7 @@
       ],
       "artifact": {
         "url": "",
-        "sha256": "1e9c8e9680950ca734439e243caf00a6b584272dfaadaadf13c17f5f2f2f0070"
+        "sha256": "98df2905c266c8b539f6d977831b6d04e7efb3ee8ad673ecb41e7d1fe7b39993"
       },
       "official": true
     },
@@ -467,7 +467,7 @@
       ],
       "artifact": {
         "url": "",
-        "sha256": "b099451ced7d106ab93a385eb0aab9d2be81c719fc97e23d825ddd967d5ac8ea"
+        "sha256": "55e3637b0414299857e67e232d98ee5d0ee9f197b5960fbe3839a27813787d86"
       },
       "official": true
     }

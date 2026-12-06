@@ -1,3 +1,4 @@
+import { t } from '../../frp-shared/lang/render'
 import { ElMessage } from 'element-plus'
 import { BrewStore } from '@/store/brew'
 import { reactiveBind } from '@/util/Index'
@@ -62,7 +63,7 @@ class FrpcController {
   createConfig(name: string, note: string) {
     return this.change(
       () => this.request('createConfig', name, note),
-      '已创建配置',
+      t('profileCreated'),
       false,
       'configs'
     )
@@ -75,14 +76,19 @@ class FrpcController {
   activate(name: string) {
     return this.change(
       () => this.request('setActiveConfig', name),
-      '已切换启动配置',
+      t('startupChanged'),
       true,
       'configs'
     )
   }
 
   removeConfig(name: string) {
-    return this.change(() => this.request('deleteConfig', name), '已删除配置', true, 'configs')
+    return this.change(
+      () => this.request('deleteConfig', name),
+      t('profileDeleted'),
+      true,
+      'configs'
+    )
   }
 
   saveProxy(profile: string, name: string, proxy: Partial<ProxyRow>) {
@@ -91,7 +97,7 @@ class FrpcController {
       : (['addProxy', profile, proxy] as const)
     return this.change(
       () => this.request(command[0], ...command.slice(1)),
-      '已保存代理',
+      t('proxySaved'),
       true,
       'proxies'
     )
@@ -100,7 +106,7 @@ class FrpcController {
   removeProxy(profile: string, name: string) {
     return this.change(
       () => this.request('removeProxy', profile, name),
-      '已删除代理',
+      t('proxyDeleted'),
       true,
       'proxies'
     )
@@ -124,7 +130,7 @@ class FrpcController {
   saveRaw(name: string, previous: string, content: string) {
     return this.change(
       () => privateForkRequest<boolean>(frpcModuleId, 'saveRawConfig', name, previous, content),
-      '已保存配置',
+      t('configSaved'),
       true
     )
   }
@@ -135,11 +141,11 @@ class FrpcController {
     try {
       const extensions = flag === 'crt' ? ['crt', 'pem', 'cer', 'cert'] : ['key', 'pem']
       const result = await nodeRequest<Electron.OpenDialogReturnValue>('dialog', 'showOpenDialog', {
-        title: flag === 'crt' ? '选择证书文件' : '选择私钥文件',
+        title: flag === 'crt' ? t('chooseCert') : t('chooseKey'),
         properties: ['openFile', 'showHiddenFiles'],
         filters: [
-          { name: '证书文件', extensions },
-          { name: '所有文件', extensions: ['*'] }
+          { name: t('certFiles'), extensions },
+          { name: t('allFiles'), extensions: ['*'] }
         ],
         defaultPath: current || undefined
       })
@@ -184,15 +190,15 @@ class FrpcController {
     try {
       const module = BrewStore().module(frpcModuleId)
       if (module.installed.some((item) => item.running)) {
-        ElMessage.warning('服务状态正在变更，配置会在下次启动时生效')
+        ElMessage.warning(t('pendingRestart'))
         return
       }
       const current = module.installed.find((item) => item.run)
       if (!current) return
       const result = await current.restart()
-      if (result !== true) throw new Error(typeof result === 'string' ? result : '服务重启失败')
+      if (result !== true) throw new Error(typeof result === 'string' ? result : t('restartFailed'))
     } catch (error) {
-      ElMessage.warning(`服务未能应用变更，请检查后重启。${(error as Error).message}`)
+      ElMessage.warning(t('applyFailed', { error: (error as Error).message }))
     }
   }
 }

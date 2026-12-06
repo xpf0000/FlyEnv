@@ -1,3 +1,4 @@
+import { t } from '../../frp-shared/lang/fork'
 import { mkdir, readdir, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
 import { readIfPresent, writeConfig } from '../../frp-shared/files'
@@ -39,10 +40,10 @@ export class Profiles {
     const raw = await readIfPresent(this.statePath)
     const existing = raw === undefined ? {} : JSON.parse(raw)
     if (!existing || typeof existing !== 'object' || Array.isArray(existing)) {
-      throw new Error('配置列表状态文件无效')
+      throw new Error(t('invalidProfileState'))
     }
     if (!names.length) {
-      await writeConfig(join(this.directory, configName), defaultConfig(), true)
+      await writeConfig(join(this.directory, configName), defaultConfig(t), true)
       names.push(configName)
     }
     const notes = Object.assign(
@@ -65,7 +66,7 @@ export class Profiles {
   }
 
   private find(names: string[], name: string) {
-    if (!names.includes(name)) throw new Error('配置文件不存在')
+    if (!names.includes(name)) throw new Error(t('fileMissing'))
     return join(this.directory, name)
   }
 
@@ -92,21 +93,21 @@ export class Profiles {
   async create(rawName: unknown, rawNote: unknown) {
     const raw = typeof rawName === 'string' ? rawName.trim() : ''
     const name = raw.toLowerCase().endsWith('.toml') ? raw : `${raw}.toml`
-    if (!validName(name)) throw new Error('文件名只能包含字母、数字、下划线、点和中划线')
+    if (!validName(name)) throw new Error(t('invalidFileName'))
     const { names, state } = await this.snapshot()
     if (names.some((current) => current.toLowerCase() === name.toLowerCase())) {
-      throw new Error(`配置 “${name}” 已存在`)
+      throw new Error(t('profileExists', { name }))
     }
     const note = String(rawNote ?? '').trim()
     const path = join(this.directory, name)
-    await writeConfig(path, defaultConfig(), true)
+    await writeConfig(path, defaultConfig(t), true)
     if (note) {
       state.notes[name] = note
       try {
         await this.writeState(state)
       } catch (error) {
         await unlink(path).catch(() => {
-          throw new Error('配置文件已创建，但备注保存失败，请刷新列表')
+          throw new Error(t('noteWriteFailed'))
         })
         throw error
       }
@@ -134,7 +135,7 @@ export class Profiles {
   async remove(name: string) {
     const { names, state } = await this.snapshot()
     const path = this.find(names, name)
-    if (names.length <= 1) throw new Error('至少保留一个配置文件')
+    if (names.length <= 1) throw new Error(t('lastProfile'))
     const changed = state.active === name
     const notes = { ...state.notes }
     delete notes[name]
@@ -146,7 +147,7 @@ export class Profiles {
     } catch (error) {
       if (updateState) {
         await this.writeState(state).catch(() => {
-          throw new Error('配置删除失败，启动配置或备注可能已变更，请刷新列表')
+          throw new Error(t('deleteFailed'))
         })
       }
       throw error

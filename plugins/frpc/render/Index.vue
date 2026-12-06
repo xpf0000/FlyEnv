@@ -23,6 +23,7 @@
 </template>
 
 <script lang="ts" setup>
+  import { t } from '../../frp-shared/lang/render'
   import { computed, ref, watch } from 'vue'
   import { I18nT } from '@lang/index'
   import { AppModuleSetup } from '@/core/Module'
@@ -48,8 +49,8 @@
   const tabs = computed(() => [
     I18nT('base.service'),
     I18nT('base.versionManager'),
-    '代理',
-    '配置列表',
+    t('proxies'),
+    t('profiles'),
     I18nT('base.configFile'),
     I18nT('base.log')
   ])

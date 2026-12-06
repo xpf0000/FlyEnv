@@ -1,3 +1,4 @@
+import { t } from './lang/fork'
 import axios from 'axios'
 import { createHash } from 'node:crypto'
 import { chmod, copyFile, mkdir, mkdtemp, readdir, rename, rm, writeFile } from 'node:fs/promises'
@@ -108,7 +109,7 @@ export class FrpService extends Base {
         proxy: this.getAxiosProxy()
       })
       .then(({ data }) => {
-        if (!Array.isArray(data)) throw new Error('GitHub 返回的 frp 版本列表格式无效')
+        if (!Array.isArray(data)) throw new Error(t('invalidReleaseList'))
         return data.flatMap((release) => {
           if (!release) return []
           const version = release.tag_name?.slice(1) ?? ''
@@ -165,7 +166,7 @@ export class FrpService extends Base {
           .filter(stableVersion)
       )
     ].slice(0, 10)
-    if (!versions.length) throw new Error('无法从 GitHub Release 获取 frp 版本')
+    if (!versions.length) throw new Error(t('noReleases'))
     const responses = await Promise.allSettled(
       versions.map(async (version) => {
         const download = this.downloadFor(version, host)
@@ -217,18 +218,18 @@ export class FrpService extends Base {
       const version = request?.version
       let admitted = false
       try {
-        if (!target) throw new Error('当前平台不受支持')
+        if (!target) throw new Error(t('unsupportedPlatform'))
         if (typeof version !== 'string' || !versionPattern.test(version)) {
-          throw new Error('版本号无效')
+          throw new Error(t('invalidVersion'))
         }
-        if (this.installing.has(version)) throw new Error('该版本正在安装')
+        if (this.installing.has(version)) throw new Error(t('alreadyInstalling'))
         if (this.installedVersion(version)) return resolve(true)
         this.installing.add(version)
         admitted = true
         const release =
           this.releases.find((item) => item.version === version) ??
           (await this.onlineVersions()).find((item) => item.version === version)
-        if (!release) throw new Error('未找到该版本')
+        if (!release) throw new Error(t('versionMissing'))
         const row = this.row(release)
         await this.install(row, (progress) => on({ ...row, progress }))
         on({ ...row, installed: true, downloaded: true, progress: 100, downState: 'success' })
@@ -254,12 +255,12 @@ export class FrpService extends Base {
       }
     })
     const archive = Buffer.from(data)
-    if (row.size && archive.length !== row.size) throw new Error('frp 下载文件长度与发行记录不一致')
+    if (row.size && archive.length !== row.size) throw new Error(t('sizeMismatch'))
     if (
       row.digest &&
       row.digest !== `sha256:${createHash('sha256').update(archive).digest('hex')}`
     ) {
-      throw new Error('frp 下载文件 SHA-256 校验失败')
+      throw new Error(t('checksumMismatch'))
     }
     await mkdir(this.appDir, { recursive: true })
     const stage = await mkdtemp(join(this.appDir, '.install-'))
@@ -305,7 +306,8 @@ export class FrpService extends Base {
     on: (message: unknown) => void
   ) {
     const installed = this.installedVersion(version.version)
-    if (!installed || version.bin !== installed.bin) throw new Error(`${this.frpModule} 未安装`)
+    if (!installed || version.bin !== installed.bin)
+      throw new Error(t('notInstalled', { module: this.frpModule }))
     return serviceStartSpawn({
       version,
       baseDir: this.dataDir,

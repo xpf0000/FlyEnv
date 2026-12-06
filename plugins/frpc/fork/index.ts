@@ -1,3 +1,4 @@
+import { t } from '../../frp-shared/lang/fork'
 import { readFile } from 'node:fs/promises'
 import { basename } from 'node:path'
 import { ForkPromise } from '@shared/ForkPromise'
@@ -45,9 +46,9 @@ class FrpClient extends FrpService {
   saveRawConfig(name: string, previous: string, content: string) {
     return this.configTask(async () => {
       const profile = await this.profiles.get(name)
-      if (typeof content !== 'string' || !content.trim()) throw new Error('配置文件不能为空')
+      if (typeof content !== 'string' || !content.trim()) throw new Error(t('emptyConfig'))
       if (previous !== (await readFile(profile.path, 'utf8'))) {
-        throw new Error('配置已被修改，请重新打开配置文件')
+        throw new Error(t('conflict'))
       }
       if (content === previous) return false
       await writeConfig(profile.path, content)
@@ -86,7 +87,7 @@ class FrpClient extends FrpService {
   private changeProxy(profile: string, name: string | undefined, input?: Partial<ProxyRow>) {
     return this.configTask(async () => {
       const path = await this.profiles.active()
-      if (basename(path) !== profile) throw new Error('启动配置已切换，请刷新代理列表')
+      if (basename(path) !== profile) throw new Error(t('profileChanged'))
       const content = await readFile(path, 'utf8')
       const updated = editProxy(content, name, input)
       if (updated === content) return false
@@ -96,19 +97,19 @@ class FrpClient extends FrpService {
   }
 
   addProxy(profile: string, input: Partial<ProxyRow>) {
-    if (!input || typeof input !== 'object') throw new Error('代理设置无效')
+    if (!input || typeof input !== 'object') throw new Error(t('invalidProxy'))
     return this.changeProxy(profile, undefined, input)
   }
 
   updateProxy(profile: string, name: string, input: Partial<ProxyRow>) {
     if (typeof name !== 'string' || !name || !input || typeof input !== 'object') {
-      throw new Error('代理设置无效')
+      throw new Error(t('invalidProxy'))
     }
     return this.changeProxy(profile, name, input)
   }
 
   removeProxy(profile: string, name: string) {
-    if (typeof name !== 'string' || !name) throw new Error('代理名称无效')
+    if (typeof name !== 'string' || !name) throw new Error(t('invalidProxyName'))
     return this.changeProxy(profile, name)
   }
 

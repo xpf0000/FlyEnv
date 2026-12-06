@@ -2,7 +2,7 @@
   "apiVersion": 1,
   "id": "frpc",
   "name": "frp Client",
-  "version": "0.4.6",
+  "version": "0.4.7",
   "description": {
     "en": "frp client (frpc). Connects local services to an frps server for NAT traversal.",
     "zh": "frp 客户端（frpc）。把本地服务映射到 frps 服务端，实现内网穿透。"

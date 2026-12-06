@@ -1,3 +1,4 @@
+import { t } from '../../frp-shared/lang/fork'
 import { isDeepStrictEqual } from 'node:util'
 import TOML from '@ltd/j-toml'
 import { normalizeProxy, proxyToToml, proxyTypes } from '../config'
@@ -21,7 +22,7 @@ function parseDocument(content: string) {
 function proxyTables(doc: Table): Table[] {
   if (doc.proxies === undefined) return []
   if (!Array.isArray(doc.proxies) || doc.proxies.some((item) => !table(item))) {
-    throw new Error('proxies 必须是 TOML 表数组')
+    throw new Error(t('invalidProxyArray'))
   }
   return doc.proxies as Table[]
 }
@@ -71,7 +72,7 @@ function updateTable(original: Table, change: Table) {
     const extraKeys = Object.keys(previousPlugin).filter(
       (key) => !['type', 'localAddr', 'crtPath', 'keyPath', 'hostHeaderRewrite'].includes(key)
     )
-    if (extraKeys.length) throw new Error('请在配置文件中修改此代理的自定义插件设置')
+    if (extraKeys.length) throw new Error(t('customPlugin'))
   }
   delete merged.plugin
   return Object.assign(merged, change)
@@ -86,24 +87,24 @@ export function editProxy(
   const doc = parseDocument(content)
   const rows = proxyTables(doc)
   const index = originalName === undefined ? -1 : rows.findIndex((row) => row.name === originalName)
-  if (originalName !== undefined && index < 0) throw new Error('未找到该代理')
+  if (originalName !== undefined && index < 0) throw new Error(t('proxyMissing'))
   if (index >= 0 && rows.filter((row) => row.name === originalName).length > 1) {
-    throw new Error('配置中有重名代理，请在配置文件修正')
+    throw new Error(t('duplicateProxies'))
   }
-  const proxy = input && normalizeProxy(input)
+  const proxy = input && normalizeProxy(input, t)
   if (proxy && rows.some((row, i) => row.name === proxy.name && i !== index)) {
-    throw new Error(`代理名称 “${proxy.name}” 已存在`)
+    throw new Error(t('proxyExists', { name: proxy.name }))
   }
   const replacement = proxy && proxyTables(parseDocument(proxyToToml(proxy)))[0]
   const original = rows[index]
   if (original && replacement && !parseProxies(content)[index].editable) {
-    throw new Error('请在配置文件中编辑此代理')
+    throw new Error(t('editInFile'))
   }
   if (original && replacement && original.type !== replacement.type) {
     const extra = Object.keys(original).some(
       (key) => key !== 'plugin' && !managedFields.includes(key)
     )
-    if (extra) throw new Error('此代理包含自定义字段，请在配置文件中切换类型')
+    if (extra) throw new Error(t('changeTypeInFile'))
   }
   const updated = original && replacement ? updateTable(original, replacement) : replacement
   const newline = content.includes('\r\n') ? '\r\n' : '\n'
@@ -118,7 +119,7 @@ export function editProxy(
     /^\s*\[\[\s*proxies\s*\]\]\s*(?:#.*)?$/.test(line) ? [i] : []
   )
   if (index >= 0) {
-    if (headers.length !== rows.length) throw new Error('请在配置文件中编辑此 TOML 结构')
+    if (headers.length !== rows.length) throw new Error(t('editTomlInFile'))
     const start = headers[index]
     let end = start + 1
     while (
@@ -140,7 +141,7 @@ export function editProxy(
   if (expected.length) doc.proxies = expected
   else delete doc.proxies
   if (!isDeepStrictEqual(tomlValues(actual), tomlValues(doc))) {
-    throw new Error('此代理包含无法安全编辑的 TOML 结构，请直接修改配置文件')
+    throw new Error(t('unsupportedToml'))
   }
   return out
 }
