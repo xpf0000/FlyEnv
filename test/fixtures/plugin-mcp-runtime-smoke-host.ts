@@ -104,6 +104,18 @@ void app.whenReady().then(async () => {
     const originConfig = await ui('mcp:setConfig', { allowedOrigins: [`${browserOrigin}/`] })
     assert.equal(originConfig.code, 0)
     assert.deepEqual(originConfig.data.allowedOrigins, [browserOrigin])
+    const originalDialog = dialog.showMessageBox
+    try {
+      ;(dialog as any).showMessageBox = async () => ({ response: 2 })
+      assert.equal(await (mcp as any).confirmTool('stop_service', {}), true)
+      const updated = await ui('mcp:setConfig', { approval: { start_service: 'confirm' } })
+      assert.equal(updated.code, 0)
+      assert.equal(updated.data.approval.stop_service, 'auto')
+      assert.equal(updated.data.approval.start_service, 'confirm')
+    } finally {
+      dialog.showMessageBox = originalDialog
+    }
+    checkpoints.push('dialog-and-settings-preserve-other-approvals')
     const preflight = await fetch(endpoint, {
       method: 'OPTIONS',
       headers: {

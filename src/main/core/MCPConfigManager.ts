@@ -91,6 +91,10 @@ export default class MCPConfigManager {
 
   setConfig(key: string | Partial<MCPConfigOptions>, ...args: any) {
     if (key === 'allowedOrigins') key = { allowedOrigins: args[0] }
+    if (typeof key !== 'string' && key.approval) {
+      // Both the settings page and the native dialog send only the tools they changed.
+      key = { ...key, approval: { ...this.getConfig('approval', {}), ...key.approval } }
+    }
     if (typeof key !== 'string' && 'allowedOrigins' in key) {
       if (!Array.isArray(key.allowedOrigins)) throw new Error('mcp.invalidBrowserOrigin')
       const origins = key.allowedOrigins.map((origin) => {
