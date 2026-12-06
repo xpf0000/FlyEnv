@@ -18,13 +18,15 @@ type Dependencies = {
     id: string,
     action: BrewPackageAction,
     snapshot: BrewFormulaSnapshot,
-    progress: (data: BrewPackageProgress) => void
+    progress: (data: BrewPackageProgress) => void,
+    keepOldVersions?: boolean
   ) => PromiseLike<BrewPackageResult>
 }
 type Operation = {
   snapshot: BrewFormulaSnapshot
   targets: BrewServiceTarget[]
   phase: 'pending' | 'running' | 'unknown'
+  keepOldVersions?: boolean
   flight?: Promise<BrewPackageResult>
 }
 const digest = (v: unknown) => createHash('sha256').update(JSON.stringify(v)).digest('hex')
@@ -120,18 +122,22 @@ export class HomebrewOperationCoordinator {
     this.previews.set(preview.previewId, structuredClone(preview))
     return preview
   }
-  async beginUpgrade(previewId: string) {
+  async beginUpgrade(previewId: string, keepOldVersions = true) {
     const preview = this.previews.get(previewId)
     if (!preview) throw new Error('Invalid or expired Homebrew confirmation')
     if (this.active) throw new Error('Homebrew package operation is busy')
     const operation: Operation = {
-      snapshot: preview.snapshot,
+      // Automatic Homebrew cleanup may also run its periodic cleanup across this Cellar.
+      snapshot: keepOldVersions
+        ? preview.snapshot
+        : { ...preview.snapshot, affectedRacks: [preview.snapshot.identity.cellar] },
+      keepOldVersions,
       targets: preview.targets,
       phase: 'pending'
     }
     this.active = operation // synchronous barrier, before any await
     try {
-      await this.deps.idle(preview.snapshot)
+      await this.deps.idle(operation.snapshot)
       const current = await this.deps.inspect(preview.snapshot.formula)
       const targets = this.upgradeStopTargets(current)
       if (
@@ -140,6 +146,8 @@ export class HomebrewOperationCoordinator {
         digest(targets) !== digest(preview.targets)
       )
         throw new Error('Homebrew target or running services changed; please confirm again')
+      if (!keepOldVersions && this.targets(operation.snapshot).length !== targets.length)
+        throw new Error('Stop other running Homebrew services before allowing automatic cleanup')
       const operationId = randomUUID()
       this.previews.delete(previewId)
       this.operations.set(operationId, operation)
@@ -174,7 +182,13 @@ export class HomebrewOperationCoordinator {
       operation.phase = 'running'
       let result: BrewPackageResult
       try {
-        result = await this.deps.run(id, 'upgrade', operation.snapshot, progress)
+        result = await this.deps.run(
+          id,
+          'upgrade',
+          operation.snapshot,
+          progress,
+          operation.keepOldVersions
+        )
       } catch (error) {
         result = {
           operationId: id,
@@ -206,7 +220,7 @@ export class HomebrewOperationCoordinator {
 
   /** Existing install/uninstall share the same mutation owner; they never impersonate an upgrade token. */
   async mutate(
-    action: 'install' | 'uninstall',
+    action: Exclude<BrewPackageAction, 'upgrade'>,
     snapshot: BrewFormulaSnapshot,
     progress: (data: BrewPackageProgress) => void
   ) {

@@ -143,7 +143,8 @@ export class ForkManager {
                 item: { ...entry.item, pid: entry.pid }
               }))
           ),
-        run: (id, action, snapshot, progress) => this.runBrewPackage(id, action, snapshot, progress)
+        run: (id, action, snapshot, progress, keepOldVersions) =>
+          this.runBrewPackage(id, action, snapshot, progress, keepOldVersions)
       })
       ServiceProcessManager.installationStartGuard = (module, target) =>
         this.homebrew.assertStart(module, target)
@@ -161,26 +162,30 @@ export class ForkManager {
     id: string,
     action: BrewPackageAction,
     snapshot: BrewFormulaSnapshot,
-    progress: (data: BrewPackageProgress) => void
+    progress: (data: BrewPackageProgress) => void,
+    keepOldVersions = true
   ): Promise<BrewPackageResult> {
     let logs = ''
     let key: string | undefined
     let submitted = false
     const flight: Promise<BrewPackageResult> = (async () => {
-      const environment = Object.entries(brewEnvironment({}, true)).map(
+      const environment = Object.entries(brewEnvironment({}, true, keepOldVersions)).map(
         ([name, value]) => `${name}=${value}`
       )
-      // Keep brew as a bare command so the terminal's PATH selects it, as in 4.20.2.
-      // The recorded identity describes the installation inspected during preparation.
       const args = [
         ...environment,
         'brew',
         action,
-        '--formula',
+        ...(action === 'cleanup' ? [] : ['--formula']),
         '--verbose',
         formulaName(snapshot.formula)
       ]
-      const command = `exec /usr/bin/env ${args.map(quotePosixShell).join(' ')}`
+      let command = `exec /usr/bin/env ${args.map(quotePosixShell).join(' ')}`
+      if (action === 'cleanup' || !keepOldVersions) {
+        // The login shell can select a different brew than the one that supplied the kegs.
+        const cellar = quotePosixShell(snapshot.identity.cellar)
+        command = `if [ "$(/usr/bin/env brew --cellar)" -ef ${cellar} ]; then ${command}; else echo 'Homebrew Cellar changed. Refresh the installation list.' >&2; exit 1; fi`
+      }
       const terminal = await nodePtyRuntime.load()
       if (this.serviceLifecycleClosing) throw new Error('Application is shutting down')
       key = await terminal.initNodePty()
@@ -245,21 +250,39 @@ export class ForkManager {
       try {
         let data: unknown
         if (
-          ['prepareUpgrade', 'beginUpgrade', 'executeUpgrade'].includes(action) &&
+          (['prepareUpgrade', 'beginUpgrade', 'executeUpgrade'].includes(action) ||
+            (action === 'packageOperation' && param[0] === 'cleanup')) &&
           process.platform !== 'darwin' &&
           process.platform !== 'linux'
         )
           throw new Error('Homebrew upgrades require macOS or Linux')
         if (action === 'prepareUpgrade')
           data = await this.homebrew.prepareUpgrade(param[0], param[1])
-        else if (action === 'beginUpgrade') data = await this.homebrew.beginUpgrade(param[0])
+        else if (action === 'beginUpgrade')
+          data = await this.homebrew.beginUpgrade(param[0], param[1] !== false)
         else if (action === 'executeUpgrade')
           data = await this.homebrew.execute(param[0], (msg) => on({ code: 200, msg }))
         else if (action === 'cancelPendingUpgrade') data = this.homebrew.cancelPending(param[0])
         else if (action === 'packageOperation') {
-          if (!['install', 'uninstall'].includes(param[0]))
+          if (!['install', 'uninstall', 'cleanup'].includes(param[0]))
             throw new Error('Invalid Homebrew action')
-          const snapshot = await this.brewQuery('packageSnapshot', param[1])
+          let snapshot: BrewFormulaSnapshot
+          if (param[0] === 'cleanup') {
+            const catalog = await this.brewQuery('getUpgradeCatalog', [param[1]])
+            const row = catalog.rows[0]
+            if (
+              !row ||
+              row.reason === 'identity' ||
+              row.installedVersions.length < 2 ||
+              row.fingerprint !== param[2]
+            )
+              throw new Error(
+                'Homebrew installations changed. Refresh the list before cleaning old versions.'
+              )
+            snapshot = row
+          } else {
+            snapshot = await this.brewQuery('packageSnapshot', param[1])
+          }
           data = await this.homebrew.mutate(param[0], snapshot, (msg) => on({ code: 200, msg }))
         }
         resolve({ code: 0, data })

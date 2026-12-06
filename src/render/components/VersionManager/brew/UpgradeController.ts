@@ -132,7 +132,10 @@ export class HomebrewUpgradeController {
       })
     return this.prepareFlight!
   }
-  confirm(preview: BrewUpgradePreview, options: PackageOptions = {}): Promise<BrewPackageResult> {
+  confirm(
+    preview: BrewUpgradePreview,
+    options: PackageOptions & { keepOldVersions?: boolean } = {}
+  ): Promise<BrewPackageResult> {
     if (this.flight && this.requestKey === preview.previewId) return this.flight
     if (this.busy) return Promise.reject(new Error('Homebrew operation is busy'))
     try {
@@ -154,7 +157,10 @@ export class HomebrewUpgradeController {
     this.flight = (async () => {
       let result: BrewPackageResult
       try {
-        const accepted = await this.deps.call('beginUpgrade', [preview.previewId])
+        const accepted = await this.deps.call('beginUpgrade', [
+          preview.previewId,
+          options.keepOldVersions !== false
+        ])
         id = accepted.operationId
         if (this.cancelRequested) throw canceled
         this.phase = 'stopping'
@@ -192,10 +198,15 @@ export class HomebrewUpgradeController {
     return this.flight
   }
   package(
-    row: { name: string; installed: boolean; typeFlag: string },
+    row: { name: string; typeFlag: string } & (
+      { installed: boolean } | { cleanupFingerprint: string }
+    ),
     options: PackageOptions = {}
   ): Promise<BrewPackageResult> {
-    const key = JSON.stringify([row.typeFlag, row.name, row.installed])
+    const action = 'cleanupFingerprint' in row ? 'cleanup' : row.installed ? 'uninstall' : 'install'
+    const args = [action, row.name]
+    if ('cleanupFingerprint' in row) args.push(row.cleanupFingerprint)
+    const key = JSON.stringify([row.typeFlag, ...args])
     if (this.busy)
       return this.requestKey === key && this.flight
         ? this.flight
@@ -215,13 +226,8 @@ export class HomebrewUpgradeController {
     this.refreshFailed = false
     this.flight = (async () => {
       let result: BrewPackageResult
-      const action = row.installed ? 'uninstall' : 'install'
       try {
-        result = await this.deps.call(
-          'packageOperation',
-          [action, row.name],
-          this.packageProgress.bind(this)
-        )
+        result = await this.deps.call('packageOperation', args, this.packageProgress.bind(this))
       } catch (error) {
         result = {
           operationId: '',

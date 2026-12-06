@@ -11,7 +11,11 @@ import { clipboard, fs } from '@/util/NodeFn'
 import { BrewExtensionCatalog as BrewSetup, fetchHomebrewExtensions } from './Catalog'
 import { copyHomebrewExtension } from './ExtensionPackage'
 import { homebrewUpgrade } from '@/components/VersionManager/brew/Controller'
-import type { BrewPackageResult, BrewUpgradePreview } from '@fork/module/Brew/UpgradeTypes'
+import type {
+  BrewPackageResult,
+  BrewUpgradePreview,
+  BrewFormulaSnapshot
+} from '@fork/module/Brew/UpgradeTypes'
 export { BrewSetup }
 
 export const Setup = (version: SoftInstalled) => {
@@ -60,9 +64,17 @@ export const Setup = (version: SoftInstalled) => {
       })
       .catch(() => {})
   }
-  const upgrade = (preview: BrewUpgradePreview, copy: boolean) =>
+  const cleanup = (row: BrewFormulaSnapshot) =>
+    homebrewUpgrade
+      .package(
+        { name: row.formula, typeFlag: 'php', cleanupFingerprint: row.fingerprint },
+        { terminalView: 'extensions', afterPackage: afterPackage(row.formula, false) }
+      )
+      .catch(() => {})
+  const upgrade = (preview: BrewUpgradePreview, copy: boolean, keepOldVersions: boolean) =>
     homebrewUpgrade
       .confirm(preview, {
+        keepOldVersions,
         terminalView: 'extensions',
         afterPackage: afterPackage(preview.snapshot.formula, copy)
       })
@@ -171,6 +183,7 @@ xdebug.output_dir = "${output_dir}"
     fetching,
     catalog,
     upgrade,
+    cleanup,
     copyLink,
     copyXDebugTmpl,
     search,

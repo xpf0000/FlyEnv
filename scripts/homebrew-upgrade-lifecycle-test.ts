@@ -115,6 +115,41 @@ for (const action of ['install', 'uninstall', 'upgrade']) {
       )
   )
 }
+assert.equal(
+  brewEnvironment({ HOMEBREW_NO_INSTALL_CLEANUP: 'custom' }, true, false)
+    .HOMEBREW_NO_INSTALL_CLEANUP,
+  'custom'
+)
+await packageRunner.runBrewPackage(
+  'opt-out',
+  'upgrade',
+  { ...snapshot, identity: preparedIdentity },
+  noop,
+  false
+)
+assert.doesNotMatch(packageCommands.at(-1)!, /HOMEBREW_NO_INSTALL_CLEANUP/)
+assert.match(packageCommands.at(-1)!, /upgrade/)
+await packageRunner.runBrewPackage(
+  'opt-in',
+  'upgrade',
+  { ...snapshot, identity: preparedIdentity },
+  noop
+)
+assert.match(packageCommands.at(-1)!, /HOMEBREW_NO_INSTALL_CLEANUP=1/)
+await packageRunner.runBrewPackage(
+  'manual',
+  'cleanup',
+  { ...snapshot, identity: preparedIdentity },
+  noop
+)
+const cleanupCommand = packageCommands.at(-1)!
+assert.ok(cleanupCommand.includes(quotePosixShell(preparedIdentity.cellar)))
+assert.ok(
+  cleanupCommand.includes(
+    ['brew', 'cleanup', '--verbose', snapshot.formula].map(quotePosixShell).join(' ')
+  )
+)
+assert.doesNotMatch(cleanupCommand, /--formula|uninstall/)
 console.log('PASS package commands resolve brew through the terminal PATH')
 const linuxManager = Object.create(LinuxForkManager.prototype)
 Object.defineProperty(linuxManager, 'homebrew', {
@@ -135,6 +170,24 @@ const linuxResult = await linuxManager.homebrewRequest('executeUpgrade', [
   linuxOperation.data.operationId
 ])
 assert.equal(linuxResult.data.outcome, 'succeeded')
+const cleanupRow = { ...snapshot, installedVersions: ['8.4.1', '8.4.2'], reason: 'latest' }
+linuxManager.brewQuery = async () => ({ rows: [cleanupRow] })
+const clean = (fingerprint: string) =>
+  linuxManager.homebrewRequest('packageOperation', ['cleanup', snapshot.formula, fingerprint])
+await assert.rejects(Promise.resolve(clean('stale')), /changed/)
+assert.equal((await clean(snapshot.fingerprint)).data.action, 'cleanup')
+const { ForkManager: WindowsManager } = await loadIsolated(
+  'src/main/core/ForkManager.ts',
+  fmMocks,
+  { process: { platform: 'win32' } }
+)
+const windows = Object.create(WindowsManager.prototype)
+await assert.rejects(
+  Promise.resolve(
+    windows.homebrewRequest('packageOperation', ['cleanup', snapshot.formula, snapshot.fingerprint])
+  ),
+  /macOS or Linux/
+)
 console.log('PASS Linux IPC admission and non-PHP package upgrade')
 Object.assign(linuxManager, {
   brewTerminalId: 'current',

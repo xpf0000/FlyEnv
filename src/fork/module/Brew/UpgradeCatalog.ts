@@ -13,11 +13,15 @@ export const formulaName = (value: string) => {
 }
 export const fingerprint = (value: unknown) =>
   createHash('sha256').update(JSON.stringify(value)).digest('hex')
-export const brewEnvironment = (env: NodeJS.ProcessEnv, interactive = false) => ({
+export const brewEnvironment = (
+  env: NodeJS.ProcessEnv,
+  interactive = false,
+  keepOldVersions = true
+) => ({
   ...env,
   HOMEBREW_NO_AUTO_UPDATE: '1',
   ...(interactive ? {} : { HOMEBREW_NO_ASK: '1' }),
-  HOMEBREW_NO_INSTALL_CLEANUP: '1',
+  ...(keepOldVersions ? { HOMEBREW_NO_INSTALL_CLEANUP: '1' } : {}),
   HOMEBREW_NO_ANALYTICS: '1'
 })
 export function queryBrew(bin: string, args: string[], env = process.env): Promise<string> {

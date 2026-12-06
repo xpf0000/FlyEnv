@@ -115,7 +115,7 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column align="center" :label="I18nT('common.label.action')" width="170">
+        <el-table-column align="center" :label="I18nT('common.label.action')" min-width="210">
           <template #default="scope">
             <el-button
               v-if="upgradeInfo(scope.row)?.outdated"
@@ -127,6 +127,13 @@
               @click="openUpgrade(scope.row)"
               >{{ I18nT('versionmanager.brewUpgrade') }}</el-button
             >
+            <CleanupOldVersions
+              :snapshot="upgradeInfo(scope.row)"
+              :disabled="
+                BrewSetup.installing || homebrewUpgrade.busy || !!scope.row.conflictingFormula
+              "
+              @confirm="cleanup"
+            />
             <el-button
               type="primary"
               link
@@ -151,7 +158,8 @@
   import { homebrewUpgrade } from './Controller'
   import PackageTerminal from './PackageTerminal.vue'
   import UpgradeDialog from './UpgradeDialog.vue'
-  import type { BrewUpgradePreview } from '@fork/module/Brew/UpgradeTypes'
+  import CleanupOldVersions from './CleanupOldVersions.vue'
+  import type { BrewUpgradePreview, BrewFormulaSnapshot } from '@fork/module/Brew/UpgradeTypes'
   import { I18nT } from '@lang/index'
   import type { AllAppModule } from '@/core/type'
   import { BrewSetup, Setup } from './setup'
@@ -173,8 +181,12 @@
       /* controller reports the failure */
     }
   }
-  const confirmUpgrade = (accepted: BrewUpgradePreview) => {
-    homebrewUpgrade.confirm(accepted).catch(() => {})
+  const cleanup = (row: BrewFormulaSnapshot) =>
+    homebrewUpgrade
+      .package({ name: row.formula, typeFlag: props.typeFlag, cleanupFingerprint: row.fingerprint })
+      .catch(() => {})
+  const confirmUpgrade = (accepted: BrewUpgradePreview, keepOldVersions: boolean) => {
+    homebrewUpgrade.confirm(accepted, { keepOldVersions }).catch(() => {})
   }
 
   const {

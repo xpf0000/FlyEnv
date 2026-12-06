@@ -858,6 +858,11 @@ const homebrewController = readFileSync(
   'utf8'
 )
 assert.doesNotMatch(homebrewPage, /IPC\.send|new XTerm|Message(?:Error|Success|Warning)/)
+const cleanupButton = readFileSync(
+  join(componentsDir, 'VersionManager/brew/CleanupOldVersions.vue'),
+  'utf8'
+)
+assert.doesNotMatch(cleanupButton, /IPC\.send|new XTerm|homebrewUpgrade\.package/)
 assert.doesNotMatch(homebrewSetup + homebrewItem, /brew-cmd\.sh/)
 assert.doesNotMatch(homebrewItem, /new XTerm|IPC\.send/)
 assert.match(homebrewController, /reactiveBind\(\s*new HomebrewUpgradeController/)

@@ -66,6 +66,11 @@
             @click="openUpgrade(scope.row)"
             >{{ I18nT('versionmanager.brewUpgrade') }}</el-button
           >
+          <CleanupOldVersions
+            :snapshot="upgradeInfo(scope.row)"
+            :disabled="homebrewUpgrade.busy"
+            @confirm="cleanup"
+          />
           <template v-if="scope.row.status">
             <el-popover :show-after="600" placement="top" width="auto">
               <template #default>
@@ -133,6 +138,7 @@
   import { homebrewUpgrade } from '@/components/VersionManager/brew/Controller'
   import PackageTerminal from '@/components/VersionManager/brew/PackageTerminal.vue'
   import UpgradeDialog from '@/components/VersionManager/brew/UpgradeDialog.vue'
+  import CleanupOldVersions from '@/components/VersionManager/brew/CleanupOldVersions.vue'
   import type { BrewUpgradePreview } from '@fork/module/Brew/UpgradeTypes'
   import { I18nT } from '@lang/index'
   import { Link, Document, Download, Delete } from '@element-plus/icons-vue'
@@ -150,6 +156,7 @@
     doDel,
     fetching,
     catalog,
+    cleanup,
     upgrade
   } = Setup(props.version)
   const confirmationVisible = ref(false)
@@ -166,5 +173,6 @@
       /* controller reports the failure */
     }
   }
-  const confirmUpgrade = (accepted: BrewUpgradePreview) => upgrade(accepted, copyExtension.value)
+  const confirmUpgrade = (accepted: BrewUpgradePreview, keepOldVersions: boolean) =>
+    upgrade(accepted, copyExtension.value, keepOldVersions)
 </script>

@@ -26,6 +26,23 @@ await writeFile(
 const { default: dialog } = await loadIsolated(dialogEntry, {
   '@lang/index': { I18nT: (key: string) => key }
 })
+const cleanupEntry = dialogEntry.replace('upgrade-dialog', 'cleanup-old-versions')
+const cleanupSource = await readFile(
+  'src/render/components/VersionManager/brew/CleanupOldVersions.vue',
+  'utf8'
+)
+await writeFile(
+  cleanupEntry,
+  compileScript(parse(cleanupSource).descriptor, {
+    id: 'brew-cleanup',
+    inlineTemplate: true
+  }).content
+)
+const { default: cleanupButton } = await loadIsolated(cleanupEntry, {
+  '@lang/index': { I18nT: (key: string) => key }
+})
+const kept: boolean[] = []
+const cleanups: any[] = []
 const old = { name: 'php', installed: true, version: '8.5.12' }
 let begins = 0
 let prepared = 0
@@ -60,7 +77,11 @@ const controller: any = reactive({
       targets: []
     }
   },
-  confirm: async () => {
+  package: async (row: any) => {
+    cleanups.push(row)
+  },
+  confirm: async (_preview: unknown, options: { keepOldVersions: boolean }) => {
+    kept.push(options.keepOldVersions)
     begins++
   }
 })
@@ -71,6 +92,7 @@ const { default: component } = await loadIsolated(
     './Controller': { homebrewUpgrade: controller },
     './PackageTerminal.vue': { render: () => h('package-terminal') },
     './UpgradeDialog.vue': dialog,
+    './CleanupOldVersions.vue': cleanupButton,
     './setup': {
       BrewSetup: { installing: false },
       Setup: () => ({
@@ -162,6 +184,30 @@ for (const name of ['ElTooltip', 'ElAlert'])
       }
     })
   )
+app.component(
+  'ElCheckbox',
+  defineComponent({
+    props: ['modelValue'],
+    emits: ['update:modelValue'],
+    setup(p, { emit, slots }) {
+      return () =>
+        h(
+          'checkbox',
+          { value: p.modelValue, toggle: () => emit('update:modelValue', !p.modelValue) },
+          slots.default?.()
+        )
+    }
+  })
+)
+app.component(
+  'ElPopconfirm',
+  defineComponent({
+    emits: ['confirm'],
+    setup(_p, { emit, slots }) {
+      return () => h('popconfirm', { confirm: () => emit('confirm') }, slots.reference?.())
+    }
+  })
+)
 app.component('YbIcon', { render: () => null })
 const root = node('root')
 const vm = app.mount(root)
@@ -177,6 +223,11 @@ assert.match(text(root), /brewUpgradeWarning/)
 assert.match(text(root), /brewUpgradeImpact.*mariadb/s)
 assert.match(text(root), /8\.4\.1.*8\.5\.12/s)
 assert(!text(root).includes('secret'))
+const checkbox = () => all(root).find((n) => n.tag === 'checkbox')!
+assert.equal(checkbox().props.value, true)
+checkbox().props.toggle()
+await nextTick()
+assert.match(text(root), /brewAutomaticCleanupWarning/)
 await button('base.cancel').props.onClick()
 await nextTick()
 assert.equal(begins, 0)
@@ -186,6 +237,33 @@ assert.match(text(root), /brewUpgradeSeriesChange/)
 await button('brewUpgradeConfirm').props.onClick()
 await nextTick()
 assert.equal(begins, 1)
+assert.deepEqual(kept, [true])
+await button('brewUpgrade').props.onClick()
+await nextTick()
+checkbox().props.toggle()
+await nextTick()
+await button('brewUpgradeConfirm').props.onClick()
+assert.deepEqual(kept, [true, false])
+assert.equal(button('brewCleanup'), undefined)
+const row = controller.catalogs.php.rows['homebrew/core/php']
+Object.assign(row, {
+  formula: 'homebrew/core/php',
+  fingerprint: 'installed-kegs',
+  installedVersions: ['8.4.1', '8.4.2']
+})
+await nextTick()
+assert.ok(button('brewCleanup'))
+assert.equal(cleanups.length, 0)
+all(root)
+  .find((n) => n.tag === 'popconfirm')!
+  .props.confirm()
+assert.deepEqual(
+  cleanups.map((item) => ({ ...item })),
+  [{ name: 'homebrew/core/php', typeFlag: 'php', cleanupFingerprint: 'installed-kegs' }]
+)
+row.reason = 'identity'
+await nextTick()
+assert.equal(button('brewCleanup'), undefined)
 controller.busy = true
 controller.phase = 'upgrading'
 controller.terminalView = 'versions'

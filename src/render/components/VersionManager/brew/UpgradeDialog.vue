@@ -7,6 +7,12 @@
   >
     <template v-if="preview">
       <p class="mb-4">{{ I18nT('versionmanager.brewUpgradeWarning') }}</p>
+      <el-checkbox v-model="keepOldVersions">{{
+        I18nT('versionmanager.brewKeepOldVersions')
+      }}</el-checkbox>
+      <p v-if="!keepOldVersions" class="my-2 text-yellow-600 dark:text-yellow-400">{{
+        I18nT('versionmanager.brewAutomaticCleanupWarning')
+      }}</p>
       <p class="font-semibold break-all">{{ preview.snapshot.formula }}</p>
       <p class="my-2"
         >{{ preview.snapshot.installedVersions.join(', ') }} →
@@ -42,7 +48,7 @@
 </template>
 
 <script lang="ts" setup>
-  import { computed } from 'vue'
+  import { computed, ref, watch } from 'vue'
   import { I18nT } from '@lang/index'
   import type { BrewUpgradePreview } from '@fork/module/Brew/UpgradeTypes'
 
@@ -52,7 +58,11 @@
     warnPhpSeries?: boolean
   }>()
   const visible = defineModel<boolean>({ required: true })
-  const emit = defineEmits<{ confirm: [preview: BrewUpgradePreview] }>()
+  const keepOldVersions = ref(true)
+  watch(visible, (opened) => {
+    if (opened) keepOldVersions.value = true
+  })
+  const emit = defineEmits<{ confirm: [preview: BrewUpgradePreview, keepOldVersions: boolean] }>()
   const otherFormulas = computed(() => {
     if (!props.preview) return []
     const { affectedRacks, formula } = props.preview.snapshot
@@ -71,6 +81,6 @@
   const confirm = () => {
     if (!props.preview) return
     visible.value = false
-    emit('confirm', props.preview)
+    emit('confirm', props.preview, keepOldVersions.value)
   }
 </script>

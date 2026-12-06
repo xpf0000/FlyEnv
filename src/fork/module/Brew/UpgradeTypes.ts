@@ -26,7 +26,7 @@ export type BrewUpgradePreview = {
   snapshot: BrewFormulaSnapshot
   targets: BrewServiceTarget[]
 }
-export type BrewPackageAction = 'install' | 'uninstall' | 'upgrade'
+export type BrewPackageAction = 'install' | 'uninstall' | 'upgrade' | 'cleanup'
 export type BrewPackageProgress = string | { terminalId: string }
 export type BrewPackageResult = {
   operationId: string

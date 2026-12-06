@@ -52,7 +52,18 @@ await assert.rejects(c.beginUpgrade('forged'))
 snapshot.fingerprint = 'v2'
 await assert.rejects(c.beginUpgrade(p.previewId), /changed/)
 const p2 = await c.prepareUpgrade('php', 'homebrew/core/php')
-const accepted = await c.beginUpgrade(p2.previewId)
+const other = {
+  module: 'php',
+  item: { ...running[0].item, bin: '/opt/homebrew/Cellar/php@8.3/8.3.1/bin/php' }
+}
+running.push(other)
+await assert.rejects(c.beginUpgrade(p2.previewId, false), /other running Homebrew services/)
+running.pop()
+const cleaning = await c.beginUpgrade(p2.previewId, false)
+assert.throws(() => c.assertStart('php', other.item), /Homebrew/)
+c.cancelPending(cleaning.operationId)
+const preservePreview = await c.prepareUpgrade('php', 'homebrew/core/php')
+const accepted = await c.beginUpgrade(preservePreview.previewId)
 assert.throws(() => c.assertStart('php', running[0].item), /Homebrew/)
 assert.doesNotThrow(() => c.assertStart('php', { bin: '/another/Cellar/php/8.5.7/bin/php' }))
 assert.throws(() => c.assertStart('php', {}), /Homebrew/)
