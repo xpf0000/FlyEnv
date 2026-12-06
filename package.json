@@ -29,6 +29,7 @@
     "test:php-windows-extensions": "tsx scripts/php-windows-extensions-test.ts",
     "test:windows-helper-path-args": "tsx scripts/windows-helper-path-args-test.ts",
     "test:service-start-diagnostics": "tsx scripts/service-start-diagnostics-test.ts",
+    "test:postgresql-startup-diagnosis": "tsx scripts/postgresql-startup-diagnosis-test.ts",
     "test:startup-group-runner": "tsx scripts/startup-group-runner-test.ts",
     "test:php-extension-sources": "tsx scripts/php-extension-sources-test.ts && tsx scripts/php-extension-sources-controller-test.ts",
     "test:php-loaded-extensions": "tsx scripts/php-loaded-extensions-test.ts",

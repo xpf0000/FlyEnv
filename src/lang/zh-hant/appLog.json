@@ -20,5 +20,6 @@
   "initDBDataDirSuccess": "初始化資料夾成功，資料夾路徑：{dir}",
   "initDBDataDirFail": "初始化資料夾失敗，原因：{error}",
   "newProjectFail": "創建新專案失敗",
-  "processListFail": "處理程序清單取得失敗，請先安裝 FlyEnv Helper"
+  "processListFail": "處理程序清單取得失敗，請先安裝 FlyEnv Helper",
+  "postgresPortExcludedHint": "PostgreSQL 連接埠 {port} 無法綁定，Windows 很可能已將它劃入系統保留區段（Hyper-V / WinNAT）。執行 {command} 可查看被保留的連接埠區段；若 {port} 在其中，請在「設定 → 模組 → PostgreSQL」改用其他連接埠後重試。"
 }

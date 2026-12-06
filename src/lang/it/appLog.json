@@ -20,5 +20,6 @@
   "initDBDataDirSuccess": "Cartella dati inizializzata con successo, percorso: {dir}",
   "initDBDataDirFail": "Inizializzazione della cartella dati fallita, motivo: {error}",
   "newProjectFail": "Impossibile creare un nuovo progetto",
-  "processListFail": "Recupero lista processi fallito. Si prega di installare FlyEnv Helper"
+  "processListFail": "Recupero lista processi fallito. Si prega di installare FlyEnv Helper",
+  "postgresPortExcludedHint": "PostgreSQL could not bind port {port}: Windows has likely reserved it for Hyper-V / WinNAT. Run {command} to list reserved port ranges; if {port} appears there, switch to another port in Settings → Module → PostgreSQL and try again."
 }

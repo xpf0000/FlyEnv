@@ -20,5 +20,6 @@
   "initDBDataDirSuccess": "Məlumat qovluğu uğurla yaradıldı, qovluq yolu: {dir}",
   "initDBDataDirFail": "Məlumat qovluğu yaradıla bilmədi, səbəb: {error}",
   "newProjectFail": "Yeni layihə yaradıla bilmədi",
-  "processListFail": "Prosess siyahısının əldə edilməsi uğursuz oldu. Zəhmət olmasa FlyEnv Helper-i quraşdırın"
+  "processListFail": "Prosess siyahısının əldə edilməsi uğursuz oldu. Zəhmət olmasa FlyEnv Helper-i quraşdırın",
+  "postgresPortExcludedHint": "PostgreSQL could not bind port {port}: Windows has likely reserved it for Hyper-V / WinNAT. Run {command} to list reserved port ranges; if {port} appears there, switch to another port in Settings → Module → PostgreSQL and try again."
 }
