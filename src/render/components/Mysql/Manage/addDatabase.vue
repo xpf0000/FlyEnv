@@ -33,6 +33,22 @@
             </el-select>
           </el-form-item>
 
+          <el-form-item :label="I18nT('mysql.collation')" prop="collation">
+            <el-select
+              v-model="form.collation"
+              :empty-values="[null, undefined]"
+              :placeholder="I18nT('mysql.inputCollation')"
+              style="width: 100%"
+            >
+              <el-option
+                v-for="option in collationOptions"
+                :key="option.value || 'default'"
+                :label="option.label"
+                :value="option.value"
+              ></el-option>
+            </el-select>
+          </el-form-item>
+
           <el-form-item :label="I18nT('common.label.username')" prop="user">
             <el-input
               v-model="form.user"
@@ -61,10 +77,11 @@
   </el-dialog>
 </template>
 <script lang="ts" setup>
-  import { ref, watch } from 'vue'
+  import { computed, ref, watch } from 'vue'
   import { AsyncComponentSetup } from '@/util/AsyncComponent'
   import { I18nT } from '@lang/index'
   import { uuid } from '@/util/Index'
+  import { compareVersions } from '@shared/compare-versions'
   import { MySQLManage } from '@/components/Mysql/Manage/manage'
   import type { ModuleInstalledItem } from '@/core/Module/ModuleInstalledItem'
   import { Refresh } from '@element-plus/icons-vue'
@@ -83,9 +100,50 @@
   const form = ref({
     database: '',
     charset: 'utf8mb4',
+    collation: '',
     user: '',
     password: uuid(16)
   })
+
+  const collationOptions = computed(() => {
+    const defaultOption = { label: I18nT('mysql.collationDefault'), value: '' }
+    const charset = form.value.charset
+    let collations: string[] = []
+
+    if (charset === 'utf8mb4') {
+      collations = ['utf8mb4_unicode_ci', 'utf8mb4_general_ci', 'utf8mb4_bin']
+      const version = props.item.version
+      if (version) {
+        try {
+          if (props.item.typeFlag === 'mysql' && compareVersions(version, '8.0.0') >= 0) {
+            collations.unshift('utf8mb4_0900_ai_ci')
+          } else if (
+            props.item.typeFlag === 'mariadb' &&
+            compareVersions(version, '10.10.1') >= 0
+          ) {
+            collations.unshift('utf8mb4_uca1400_ai_ci')
+          }
+        } catch {
+          // Ignore malformed version strings and keep baseline utf8mb4 collations.
+        }
+      }
+    } else if (charset === 'utf8') {
+      collations = ['utf8_unicode_ci', 'utf8_general_ci', 'utf8_bin']
+    } else if (charset === 'gbk') {
+      collations = ['gbk_chinese_ci', 'gbk_bin']
+    } else if (charset === 'big5') {
+      collations = ['big5_chinese_ci', 'big5_bin']
+    }
+
+    return [defaultOption, ...collations.map((c) => ({ label: c, value: c }))]
+  })
+
+  watch(
+    () => form.value.charset,
+    () => {
+      form.value.collation = ''
+    }
+  )
 
   watch(
     () => form.value.database,
