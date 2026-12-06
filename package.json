@@ -8,7 +8,7 @@
   },
   "copyright": "Copyright © Pengfei Xu",
   "engines": {
-    "node": ">=18.0.0"
+    "node": "^22.17.0 || >=24.2.0"
   },
   "scripts": {
     "clean:dev": "npx rimraf dist",
@@ -229,7 +229,7 @@
     "sass-loader": "^16.0.5",
     "svg-inline-loader": "^0.8.2",
     "tailwindcss": "^3.4.17",
-    "tar": "^7.5.19",
+    "tar": "^8.0.2",
     "tiny-emitter": "^2.1.0",
     "toml": "^5.0.1",
     "tsx": "^4.20.3",

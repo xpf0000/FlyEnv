@@ -302,7 +302,7 @@ Contains various test files and utilities:
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 22.17+ on the 22.x line, or Node.js 24.2+ (release builds use Node.js 24)
 - Yarn package manager
 - Platform-specific build tools:
   - **macOS**: Xcode Command Line Tools
