@@ -40,7 +40,7 @@ import { ProcessListByExactPid, fetchLoopbackListeningPids } from '@shared/Proce
 import { StopProcessListFetch } from '@shared/StopProcessList'
 import { parse as iniParse } from 'ini'
 import { Connection, createConnection } from 'mysql2/promise'
-import { format } from 'date-fns'
+import { dumpDatabases } from '../Mysql/DatabaseDump'
 
 const require = createRequire(import.meta.url)
 const { pki, md } = require('node-forge')
@@ -1333,44 +1333,18 @@ datadir=${dataDir}`
       const config = iniParse(content)
       const port = getMariaDBPort(config)
       const password = version?.rootPassword ?? 'root'
-      const error: any = []
-
-      const env: NodeJS.ProcessEnv = { ...process.env }
-      if (password) {
-        env.MYSQL_PWD = password
-      } else {
-        delete env.MYSQL_PWD
-      }
-
-      const time = format(new Date(), 'yyyy-MM-dd-HH-mm-ss')
-      for (const database of databases) {
-        const file = join(saveDir, `${database}-backup-${time}.sql`)
-        const args = [
-          ...(supportsMariaDBZeroConfigSSL(version.version)
-            ? ['--skip-ssl-verify-server-cert']
-            : []),
-          '-uroot',
-          `--port=${port}`,
-          '--host=127.0.0.1',
-          '--default-character-set=utf8mb4',
-          '--single-transaction',
-          '--skip-add-locks',
-          '--no-tablespaces',
-          `--result-file=${file}`,
-          database
-        ]
-        try {
-          await execFileAsync(bin, args, {
-            windowsHide: true,
-            shell: false,
-            env
-          })
-        } catch {
-          error.push(I18nT('mysql.backupFail', { database, error: 'mysqldump failed' }))
-        }
-      }
-
-      resolve(error)
+      const args = [
+        `--defaults-file=${m}`,
+        ...(supportsMariaDBZeroConfigSSL(version.version) ? ['--skip-ssl-verify-server-cert'] : []),
+        '-uroot',
+        `--port=${port}`,
+        '--host=127.0.0.1',
+        '--default-character-set=utf8mb4',
+        '--single-transaction',
+        '--skip-add-locks',
+        '--no-tablespaces'
+      ]
+      resolve(await dumpDatabases(bin, args, password, databases, saveDir))
     })
   }
 }
