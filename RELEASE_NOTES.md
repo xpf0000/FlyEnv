@@ -2,6 +2,21 @@
 
 All notable changes to FlyEnv will be documented in this file.
 
+## [4.21.2] - 2026-12-07
+
+### New features
+
+- Generate local certificates for multiple sites with MkCert in the visible terminal. FlyEnv enables HTTPS for each site whose certificate is issued successfully. [#989](https://github.com/xpf0000/FlyEnv/pull/989)
+- Choose whether to keep old formula versions when upgrading through Homebrew. You can also remove a retained version directly from FlyEnv. [#962](https://github.com/xpf0000/FlyEnv/issues/962)
+- Use the frp Client and Server plugins to manage tunnels. Client profiles can be edited in FlyEnv’s shared configuration editor.
+- Select **Always Allow** in an MCP approval dialog to allow future calls to that tool. You can change the permission in settings. [#988](https://github.com/xpf0000/FlyEnv/pull/988)
+
+### Fixes and improvements
+
+- MySQL and MariaDB backups now use the selected instance configuration and handle special characters in passwords and database names. A failed database export leaves the remaining databases in the batch free to complete. You can also choose a collation when creating a database. [#987](https://github.com/xpf0000/FlyEnv/pull/987) · [#1001](https://github.com/xpf0000/FlyEnv/pull/1001)
+- Windows PostgreSQL startup errors now show the cause when it can be identified from the current attempt and point to the log when more detail is needed. [#1000](https://github.com/xpf0000/FlyEnv/pull/1000)
+- Hover over a collapsed sidebar item to see its name. [#983](https://github.com/xpf0000/FlyEnv/pull/983)
+
 ## [4.21.1] - 2026-11-23
 
 # **FlyEnv v4.21.1 Update Release Notes**

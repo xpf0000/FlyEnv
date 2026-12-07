@@ -37,7 +37,7 @@ const ptyPrebuildExcludes = [
 const conf: Configuration = {
   productName: 'FlyEnv',
   executableName: 'FlyEnv',
-  buildVersion: '4.21.1',
+  buildVersion: '4.21.2',
   electronVersion: '39.8.10',
   appId: 'phpstudy.xpfme.com',
   asar: true,
