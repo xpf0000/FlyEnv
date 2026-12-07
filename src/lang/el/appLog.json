@@ -20,5 +20,6 @@
   "initDBDataDirSuccess": "Η αρχικοποίηση του φακέλου δεδομένων ολοκληρώθηκε επιτυχώς, διαδρομή φακέλου: {dir}",
   "initDBDataDirFail": "Η αρχικοποίηση του φακέλου δεδομένων απέτυχε, λόγος: {error}",
   "newProjectFail": "Αποτυχία δημιουργίας νέου έργου",
-  "processListFail": "Αποτυχία ανάκτησης λίστας διεργασιών. Παρακαλώ εγκαταστήστε το FlyEnv Helper"
+  "processListFail": "Αποτυχία ανάκτησης λίστας διεργασιών. Παρακαλώ εγκαταστήστε το FlyEnv Helper",
+  "postgresPortExcludedHint": "PostgreSQL could not bind port {port}: Windows has likely reserved it for Hyper-V / WinNAT. Run {command} to list reserved port ranges; if {port} appears there, switch to another port in Settings → Module → PostgreSQL and try again."
 }
