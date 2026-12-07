@@ -21,5 +21,5 @@
   "initDBDataDirFail": "Gagal membuat folder data. Alasan: {error}",
   "newProjectFail": "Gagal membuat proyek baru",
   "processListFail": "Daftar proses tidak dapat diambil. Silakan instal FlyEnv Helper",
-  "postgresPortExcludedHint": "PostgreSQL could not bind port {port}: Windows has likely reserved it for Hyper-V / WinNAT. Run {command} to list reserved port ranges; if {port} appears there, switch to another port in Settings → Module → PostgreSQL and try again."
+  "postgresPortExcludedHint": "Untuk melihat rentang port TCP yang dicadangkan Windows, jalankan {command}."
 }

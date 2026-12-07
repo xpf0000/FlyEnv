@@ -21,5 +21,5 @@
   "initDBDataDirFail": "مقداردهی اولیه پوشه داده با شکست مواجه شد، علت: {error}",
   "newProjectFail": "ایجاد پروژه جدید با شکست مواجه شد",
   "processListFail": "دریافت لیست فرآیندها با شکست مواجه شد. لطفاً FlyEnv Helper را نصب کنید",
-  "postgresPortExcludedHint": "PostgreSQL could not bind port {port}: Windows has likely reserved it for Hyper-V / WinNAT. Run {command} to list reserved port ranges; if {port} appears there, switch to another port in Settings → Module → PostgreSQL and try again."
+  "postgresPortExcludedHint": "برای مشاهدهٔ بازه‌های پورت TCP رزروشده در ویندوز، دستور {command} را اجرا کنید."
 }

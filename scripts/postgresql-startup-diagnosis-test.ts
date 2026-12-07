@@ -3,12 +3,9 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
-  classifyPostgresStartupFailure,
-  extractPostgresStartupError,
-  parsePostgresLogLine,
+  diagnosePostgresStartup,
   postgresLogSize,
-  readPostgresLogAppend,
-  WINDOWS_EXCLUDED_PORT_COMMAND
+  readPostgresLogAppend
 } from '../src/fork/module/Postgresql/startupDiagnosis'
 
 let passed = 0
@@ -42,111 +39,97 @@ const ENGLISH_PERMISSION_LOG = `2026-11-15 05:26:09.517 UTC [49856] LOG:  starti
 
 const root = await mkdtemp(join(tmpdir(), 'flyenv-pg-diagnosis-'))
 
-await test('issue #968 的日志被识别为端口权限问题并给出 Windows 排查命令', () => {
-  const diagnosis = classifyPostgresStartupFailure({
-    logText: ISSUE_968_LOG,
-    port: 5432,
-    windows: true
+await test('套接字启动失败显示具体绑定错误，并按地址族提示检查保留范围', () => {
+  assert.deepEqual(diagnosePostgresStartup(ISSUE_968_LOG), {
+    detail: '日志: 无法绑定 IPv6 地址 "::1": Permission denied',
+    hintCommand: 'netsh interface ipv6 show excludedportrange protocol=tcp'
   })
-  assert.equal(diagnosis.kind, 'port-permission')
-  assert.equal(diagnosis.port, 5432)
-  assert.equal(diagnosis.hintCommand, WINDOWS_EXCLUDED_PORT_COMMAND)
-  assert.equal(diagnosis.detail, '致命错误: 无法创建任何 TCP/IP 套接字')
-})
-
-await test('非 Windows 平台的绑定拒绝不带 netsh 提示', () => {
-  const diagnosis = classifyPostgresStartupFailure({ logText: ISSUE_968_LOG, windows: false })
-  assert.equal(diagnosis.kind, 'port-permission')
-  assert.equal(diagnosis.hintCommand, undefined)
-})
-
-await test('英文日志的严重级别与正文被正确拆开', () => {
-  assert.deepEqual(
-    parsePostgresLogLine(
-      '2026-12-06 12:00:00 UTC [1] FATAL: database files are incompatible with server'
-    ),
-    {
-      severity: 'FATAL',
-      message: 'database files are incompatible with server'
-    }
-  )
-  const diagnosis = classifyPostgresStartupFailure({
-    logText: ENGLISH_PERMISSION_LOG,
-    windows: true
+  assert.deepEqual(diagnosePostgresStartup(ENGLISH_PERMISSION_LOG), {
+    detail: 'LOG: could not bind IPv4 address "127.0.0.1": Permission denied',
+    hintCommand: 'netsh interface ipv4 show excludedportrange protocol=tcp'
   })
-  assert.equal(diagnosis.detail, 'FATAL: could not create any TCP/IP sockets')
-})
-
-await test('本次普通 FATAL 不被当成前缀丢掉，原样上报给用户', () => {
-  const log = '2026-12-06 12:00:00 UTC [1] FATAL:  database files are incompatible with server\n'
-  const diagnosis = classifyPostgresStartupFailure({ logText: log, port: 5432, windows: true })
-  assert.equal(diagnosis.detail, 'FATAL: database files are incompatible with server')
-  assert.equal(diagnosis.kind, 'unknown')
-  assert.equal(diagnosis.hintCommand, undefined)
+  const occupied = ENGLISH_PERMISSION_LOG.replace('Permission denied', 'Address already in use')
   assert.equal(
-    extractPostgresStartupError(log),
-    'FATAL: database files are incompatible with server'
+    diagnosePostgresStartup(occupied)?.detail,
+    'LOG: could not bind IPv4 address "127.0.0.1": Address already in use'
+  )
+  assert.equal(diagnosePostgresStartup(occupied)?.hintCommand, undefined)
+})
+
+await test('用 PostgreSQL 的 FATAL 原文显示本次启动错误', () => {
+  for (const message of [
+    'database files are incompatible with server',
+    'could not open directory "pg_wal": Permission denied',
+    'lock file "postmaster.pid" already exists'
+  ]) {
+    assert.deepEqual(diagnosePostgresStartup(`2026-12-06 12:00:00 UTC [1] FATAL:  ${message}`), {
+      detail: `FATAL: ${message}`
+    })
+  }
+})
+
+await test('已就绪后的客户端 FATAL 不覆盖进程查询错误', () => {
+  for (const ready of [
+    'database system is ready to accept connections',
+    '数据库系统准备接受连接'
+  ]) {
+    const log =
+      ENGLISH_PERMISSION_LOG +
+      `[7] LOG: starting PostgreSQL 18\n[7] LOG: ${ready}\n[8] FATAL: role "review" does not exist`
+    assert.equal(diagnosePostgresStartup(log), undefined)
+  }
+})
+
+await test('没有本次致命错误或无法判断归属时交给用户查看日志', () => {
+  for (const text of [
+    '',
+    'LOG: could not bind IPv4 address: Permission denied\nLOG: database system is shut down',
+    'STATEMENT: SELECT something',
+    'FATAL: role "review" does not exist',
+    '[7] LOG: starting PostgreSQL 18\n[8] FATAL: another process failed',
+    'custom FATAL: database files are incompatible with server'
+  ]) {
+    assert.equal(diagnosePostgresStartup(text), undefined)
+  }
+})
+
+await test('绑定与文件权限的独立错误不会合并，也不误报保留端口', () => {
+  const log =
+    'LOG: could not bind IPv6 address "::1": Address already in use\nFATAL: could not open file pg_hba.conf: Permission denied'
+  assert.deepEqual(diagnosePostgresStartup(log), {
+    detail: 'FATAL: could not open file pg_hba.conf: Permission denied'
+  })
+  assert.equal(
+    diagnosePostgresStartup(
+      ENGLISH_PERMISSION_LOG.replace(
+        'could not create any TCP/IP sockets',
+        'database files are incompatible with server'
+      )
+    )?.hintCommand,
+    undefined
   )
 })
 
-await test('历史绑定失败 + 后续正常关闭不会触发保留端口提示', () => {
-  const log = `2026-12-06 11:58:00.000 UTC [10] LOG:  starting PostgreSQL 17.12 on x86_64-windows
-2026-12-06 11:58:00.100 UTC [10] LOG:  could not bind IPv4 address "127.0.0.1": Permission denied
-2026-12-06 11:58:00.100 UTC [10] FATAL:  could not create any TCP/IP sockets
-2026-12-06 11:59:00.000 UTC [11] LOG:  starting PostgreSQL 17.12 on x86_64-windows
-2026-12-06 11:59:02.000 UTC [11] LOG:  database system is ready to accept connections
-2026-12-06 12:00:00.000 UTC [11] LOG:  received fast shutdown request
-2026-12-06 12:00:01.000 UTC [11] LOG:  database system is shut down
-`
-  const diagnosis = classifyPostgresStartupFailure({ logText: log, port: 5432, windows: true })
-  assert.equal(diagnosis.kind, 'unknown')
-  assert.equal(diagnosis.hintCommand, undefined)
-  assert.equal(diagnosis.detail, '')
+await test('常见日志前缀与数字时区均能读取原文', () => {
+  for (const zone of ['+03', '-04', '+0530', '-03:30']) {
+    const stamp = `2026-12-06 12:00:00 ${zone}`
+    for (const prefix of [`${stamp} [94122]`, `[94122] ${stamp}`]) {
+      const log = `${prefix} FATAL: could not load missing-hba.conf`
+      assert.equal(diagnosePostgresStartup(log)?.detail, 'FATAL: could not load missing-hba.conf')
+    }
+  }
 })
 
-await test('只有历史绑定失败记录与一条正常关闭（无 FATAL）时也不提示', () => {
-  const log = `2026-12-06 11:58:00.100 UTC [10] LOG:  could not bind IPv4 address "127.0.0.1": Permission denied
-2026-12-06 11:59:00.000 UTC [10] LOG:  database system is shut down
-`
-  const diagnosis = classifyPostgresStartupFailure({ logText: log, port: 5432, windows: true })
-  assert.equal(diagnosis.kind, 'unknown')
-  assert.equal(diagnosis.detail, '')
-  assert.equal(diagnosis.hintCommand, undefined)
-})
-
-await test('上一轮失败后本轮已就绪时同样不提示', () => {
-  const log = `2026-12-06 11:58:00.000 UTC [10] LOG:  could not bind IPv4 address "127.0.0.1": Permission denied
-2026-12-06 11:58:00.100 UTC [10] FATAL:  could not create any TCP/IP sockets
-2026-12-06 11:59:00.000 UTC [11] LOG:  starting PostgreSQL 17.12 on x86_64-windows
-2026-12-06 11:59:02.000 UTC [11] LOG:  database system is ready to accept connections
-`
-  const diagnosis = classifyPostgresStartupFailure({ logText: log, port: 5432, windows: true })
-  assert.equal(diagnosis.kind, 'unknown')
-  assert.equal(diagnosis.detail, '')
-})
-
-await test('残留 postmaster.pid 归为 stale-pid', () => {
-  const log = `2026-12-06 12:00:00.000 UTC [1] FATAL:  lock file "postmaster.pid" already exists
-2026-12-06 12:00:00.000 UTC [1] HINT:  Is another postmaster (PID 4211) running in data directory "D:/FlyEnv/postgresql16"?
-`
-  const diagnosis = classifyPostgresStartupFailure({ logText: log, windows: true })
-  assert.equal(diagnosis.kind, 'stale-pid')
-  assert.equal(diagnosis.detail, 'FATAL: lock file "postmaster.pid" already exists')
-})
-
-await test('数据目录权限不足归为 data-dir-permission，且不提示保留端口', () => {
-  const log =
-    '2026-12-06 12:00:00.000 UTC [1] FATAL:  could not open directory "pg_wal": Permission denied\n'
-  const diagnosis = classifyPostgresStartupFailure({ logText: log, windows: true })
-  assert.equal(diagnosis.kind, 'data-dir-permission')
-  assert.equal(diagnosis.hintCommand, undefined)
-})
-
-await test('空日志不伪造原因，交由调用方回退原始错误', () => {
-  const diagnosis = classifyPostgresStartupFailure({ logText: '', port: 0 })
-  assert.equal(diagnosis.kind, 'unknown')
-  assert.equal(diagnosis.detail, '')
-  assert.equal(diagnosis.port, 5432)
+await test('非 UTF-8 的日志回退到查看文件，避免把乱码作为诊断', async () => {
+  const file = join(root, 'legacy.log')
+  await writeFile(
+    file,
+    Buffer.concat([
+      Buffer.from('FATAL: could not load pg_hba.conf: '),
+      Buffer.from([0xbe, 0xdc, 0xbe, 0xf8])
+    ])
+  )
+  assert.equal(await readPostgresLogAppend(file, 0), '')
 })
 
 await test('只读取启动后新增的日志内容', async () => {
@@ -183,36 +166,6 @@ await test('日志读取失败返回空串，调用方据此回退原始错误',
   assert.equal(await readPostgresLogAppend(join(root, 'big.log'), -1), '')
   assert.equal(await postgresLogSize(join(root, 'missing.log')), 0)
   assert.equal(await readPostgresLogAppend(join(root, 'big.log'), 10 ** 9), '')
-})
-
-await test('权限错误只归属产生它的日志行', () => {
-  const diagnosis = classifyPostgresStartupFailure({
-    windows: true,
-    logText: [
-      'LOG: could not bind IPv6 address "::1": Address already in use',
-      'FATAL: could not open file pg_hba.conf: Permission denied'
-    ].join('\n')
-  })
-  assert.equal(diagnosis.detail, 'FATAL: could not open file pg_hba.conf: Permission denied')
-  assert.equal(diagnosis.hintCommand, undefined)
-  assert.equal(diagnosis.kind, 'data-dir-permission')
-})
-
-await test('保留端口提示必须与最终启动失败有关', () => {
-  const logText = 'LOG: could not bind IPv6 address "::1": Permission denied\n'
-  const diagnosis = classifyPostgresStartupFailure({
-    windows: true,
-    logText: logText + 'FATAL: database files are incompatible with server'
-  })
-  assert.equal(diagnosis.kind, 'unknown')
-  assert.equal(diagnosis.hintCommand, undefined)
-})
-
-await test('数字时区前缀不影响 FATAL 识别', () => {
-  for (const zone of ['+03', '-04', '+0530', '-03:30']) {
-    const log = `2026-12-06 12:00:00 ${zone} [94122] FATAL: could not load missing-hba.conf`
-    assert.equal(extractPostgresStartupError(log), 'FATAL: could not load missing-hba.conf')
-  }
 })
 
 await test('启动前无法确定偏移时，即使失败后能读取也跳过历史日志', async () => {

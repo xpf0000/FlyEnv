@@ -21,5 +21,5 @@
   "initDBDataDirFail": "データフォルダの初期化に失敗しました。理由：{error}",
   "newProjectFail": "新しいプロジェクトの作成に失敗しました",
   "processListFail": "プロセス一覧の取得に失敗しました。FlyEnv Helper をインストールしてください。",
-  "postgresPortExcludedHint": "PostgreSQL could not bind port {port}: Windows has likely reserved it for Hyper-V / WinNAT. Run {command} to list reserved port ranges; if {port} appears there, switch to another port in Settings → Module → PostgreSQL and try again."
+  "postgresPortExcludedHint": "Windows で予約されている TCP ポートの範囲は、{command} を実行して確認できます。"
 }

@@ -21,5 +21,5 @@
   "initDBDataDirFail": "Initialization of data folder failed, reason: {error}",
   "newProjectFail": "Failed to create new project",
   "processListFail": "Process list fetch fail. Please install FlyEnv Helper",
-  "postgresPortExcludedHint": "PostgreSQL could not bind port {port}: Windows has likely reserved it for Hyper-V / WinNAT. Run {command} to list reserved port ranges; if {port} appears there, switch to another port in Settings → Module → PostgreSQL and try again."
+  "postgresPortExcludedHint": "To check Windows reserved TCP port ranges, run {command}."
 }

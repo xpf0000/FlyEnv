@@ -21,5 +21,5 @@
   "initDBDataDirFail": "Ініціалізація папки даних не вдалася, причина: {error}",
   "newProjectFail": "Не вдалося створити новий проект",
   "processListFail": "Процес отримання списку невдалий. Будь ласка, встановіть FlyEnv Helper",
-  "postgresPortExcludedHint": "PostgreSQL could not bind port {port}: Windows has likely reserved it for Hyper-V / WinNAT. Run {command} to list reserved port ranges; if {port} appears there, switch to another port in Settings → Module → PostgreSQL and try again."
+  "postgresPortExcludedHint": "Щоб переглянути діапазони TCP-портів, зарезервовані Windows, виконайте команду {command}."
 }

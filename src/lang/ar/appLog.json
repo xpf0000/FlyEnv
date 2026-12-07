@@ -21,5 +21,5 @@
   "initDBDataDirFail": "فشل تهيئة مجلد البيانات، السبب: {error}",
   "newProjectFail": "فشل إنشاء مشروع جديد",
   "processListFail": "فشل جلب قائمة العمليات. الرجاء تثبيت مساعد FlyEnv",
-  "postgresPortExcludedHint": "PostgreSQL could not bind port {port}: Windows has likely reserved it for Hyper-V / WinNAT. Run {command} to list reserved port ranges; if {port} appears there, switch to another port in Settings → Module → PostgreSQL and try again."
+  "postgresPortExcludedHint": "لعرض نطاقات منافذ TCP المحجوزة في Windows، شغّل {command}."
 }

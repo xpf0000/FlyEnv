@@ -21,5 +21,5 @@
   "initDBDataDirFail": "Inițializarea dosarului de date a eșuat, motiv: {error}",
   "newProjectFail": "Crearea unui proiect nou a eșuat",
   "processListFail": "Preluarea listei de procese nu a reușit. Vă rugăm să instalați FlyEnv Helper",
-  "postgresPortExcludedHint": "PostgreSQL could not bind port {port}: Windows has likely reserved it for Hyper-V / WinNAT. Run {command} to list reserved port ranges; if {port} appears there, switch to another port in Settings → Module → PostgreSQL and try again."
+  "postgresPortExcludedHint": "Pentru a vedea intervalele de porturi TCP rezervate de Windows, executați {command}."
 }

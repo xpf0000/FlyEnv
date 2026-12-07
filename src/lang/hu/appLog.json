@@ -21,5 +21,5 @@
   "initDBDataDirFail": "Az adatmappa inicializálása sikertelen, ok: {error}",
   "newProjectFail": "Az új projekt létrehozása sikertelen",
   "processListFail": "Folyamatlista lekérdezése sikertelen. Kérjük, telepítse a FlyEnv Helper-t",
-  "postgresPortExcludedHint": "PostgreSQL could not bind port {port}: Windows has likely reserved it for Hyper-V / WinNAT. Run {command} to list reserved port ranges; if {port} appears there, switch to another port in Settings → Module → PostgreSQL and try again."
+  "postgresPortExcludedHint": "A Windows által lefoglalt TCP-porttartományok megtekintéséhez futtassa a következő parancsot: {command}."
 }

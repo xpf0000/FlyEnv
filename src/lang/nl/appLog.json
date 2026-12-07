@@ -21,5 +21,5 @@
   "initDBDataDirFail": "Initialisatie van gegevensmap is mislukt, reden: {error}",
   "newProjectFail": "Nieuw project maken mislukt",
   "processListFail": "Proceslijst ophalen mislukt. Installeer FlyEnv Helper",
-  "postgresPortExcludedHint": "PostgreSQL could not bind port {port}: Windows has likely reserved it for Hyper-V / WinNAT. Run {command} to list reserved port ranges; if {port} appears there, switch to another port in Settings → Module → PostgreSQL and try again."
+  "postgresPortExcludedHint": "Voer {command} uit om de door Windows gereserveerde TCP-poortbereiken te bekijken."
 }

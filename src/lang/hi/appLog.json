@@ -21,5 +21,5 @@
   "initDBDataDirFail": "डेटा फ़ोल्डर का प्रारंभ विफल, कारण: {error}",
   "newProjectFail": "नया प्रोजेक्ट बनाना विफल",
   "processListFail": "प्रक्रिया सूची प्राप्त करना विफल। कृपया FlyEnv Helper इंस्टॉल करें",
-  "postgresPortExcludedHint": "PostgreSQL could not bind port {port}: Windows has likely reserved it for Hyper-V / WinNAT. Run {command} to list reserved port ranges; if {port} appears there, switch to another port in Settings → Module → PostgreSQL and try again."
+  "postgresPortExcludedHint": "Windows में आरक्षित TCP पोर्ट की श्रेणियाँ देखने के लिए {command} चलाएँ।"
 }

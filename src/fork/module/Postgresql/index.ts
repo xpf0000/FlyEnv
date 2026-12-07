@@ -75,11 +75,7 @@ import {
   waitForPgAdminHealth,
   waitForPostgresqlProcess
 } from './pgAdmin'
-import {
-  classifyPostgresStartupFailure,
-  postgresLogSize,
-  readPostgresLogAppend
-} from './startupDiagnosis'
+import { diagnosePostgresStartup, postgresLogSize, readPostgresLogAppend } from './startupDiagnosis'
 
 type PgAdminOpenResult = {
   url: string
@@ -824,61 +820,6 @@ class Manager extends Base {
 
       await mkdirp(global.Server.PostgreSqlDir!)
 
-      /**
-       * 仅 Windows 的 `pg_ctl start` 失败路径需要读 pg.log：它只会说
-       * “examine the log output”，真正的失败原因写在日志里。
-       * Unix/macOS 的 serviceStartSpawn 已经带回了本次 stderr 与退出信息，
-       * 用它覆盖反而可能丢掉真正的启动错误。
-       *
-       * 诊断是附加信息：读不到日志/配置、或本次日志里没有错误行时，一律返回原始错误。
-       */
-      const explainStartFailure = async (
-        service: string,
-        original: unknown,
-        logStartOffset: number | undefined
-      ) => {
-        try {
-          const logText = await readPostgresLogAppend(logFile, logStartOffset)
-          if (!logText) return original
-          if (!existsSync(confFile)) return original
-          const confText = `${await readFile(confFile, 'utf-8')}`
-          if (!confText) return original
-          const port = postgresqlPortFromConfig(confText)
-          const diagnosis = classifyPostgresStartupFailure({ logText, port, windows: true })
-          if (!diagnosis.detail) return original
-          appDebugLog(
-            `[PostgreSql][start][diagnosis]`,
-            JSON.stringify({
-              service,
-              port,
-              kind: diagnosis.kind,
-              detail: diagnosis.detail,
-              original: `${original}`
-            })
-          ).catch()
-          on({
-            'APP-On-Log': AppLog(
-              'error',
-              I18nT('appLog.startServiceFail', { service, error: diagnosis.detail })
-            )
-          })
-          if (diagnosis.hintCommand) {
-            on({
-              'APP-On-Log': AppLog(
-                'error',
-                I18nT('appLog.postgresPortExcludedHint', {
-                  port: `${port}`,
-                  command: diagnosis.hintCommand
-                })
-              )
-            })
-          }
-          return new Error(diagnosis.detail)
-        } catch {
-          return original
-        }
-      }
-
       const doRun = async () => {
         const baseDir = global.Server.PostgreSqlDir!
         if (isWindows()) {
@@ -915,7 +856,24 @@ class Manager extends Base {
             })
           } catch (e: any) {
             console.log('-k start err: ', e)
-            reject(await explainStartFailure(`${this.type}-${version.version}`, e, logStartOffset))
+            const logText = await readPostgresLogAppend(logFile, logStartOffset)
+            const diagnosis = diagnosePostgresStartup(logText)
+            const original = e instanceof Error ? e.message : String(e)
+            const detail =
+              diagnosis?.detail ?? `${original}\n${I18nT('fork.startFail')}: ${logFile}`
+            const message = diagnosis?.hintCommand
+              ? `${detail}\n${I18nT('appLog.postgresPortExcludedHint', { command: diagnosis.hintCommand })}`
+              : detail
+            on({
+              'APP-On-Log': AppLog(
+                'error',
+                I18nT('appLog.startServiceFail', {
+                  service: `${this.type}-${version.version}`,
+                  error: message
+                })
+              )
+            })
+            reject(new Error(message))
             return
           }
         } else {
