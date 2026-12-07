@@ -1,11 +1,12 @@
-version: 4.21.1
+---
+version: 4.21.2
 files:
-  - url: FlyEnv-4.21.1-arm64.deb
-    sha512: lPgDyLzEfViC5FQulEKjgz1LLJ5DezyT0kpTjSxiEW0pJvqLuYboAZ9vvdWpCxvG+vq7RROz2mzbxBljOE+qcg==
-    size: 136188860
-  - url: FlyEnv-4.21.1-arm64.rpm
-    sha512: dKuTuhU/t5fSJS9Vt+G19QqovQuewDqSCo41IX+IJbTkGHDvN/WkyR0ES0Hia2t74fTxo8XPTRRHtpTO2cCgVA==
-    size: 115683341
-path: FlyEnv-4.21.1-arm64.deb
-sha512: lPgDyLzEfViC5FQulEKjgz1LLJ5DezyT0kpTjSxiEW0pJvqLuYboAZ9vvdWpCxvG+vq7RROz2mzbxBljOE+qcg==
-releaseDate: '2026-11-23T06:01:17.269Z'
+- url: FlyEnv-4.21.2-arm64.deb
+  sha512: Wr2zPlA9t+7DD8aeXjqFvZlHYh8eK0nBAAiEZSj8ElrF2TEh+PSgaepdT2zCFcCSf7vrouLcxdeEvZG5jg9ZCA==
+  size: 136271104
+- url: FlyEnv-4.21.2-arm64.rpm
+  sha512: PVuSpYdfdKaf9pw1zL856hdAnrGxSchWcFc8164aMtWMAeCmwTYIIkGR0+sHuBAJF6T0hBb2ptnrXFqGkNB/nA==
+  size: 115715549
+path: FlyEnv-4.21.2-arm64.deb
+sha512: Wr2zPlA9t+7DD8aeXjqFvZlHYh8eK0nBAAiEZSj8ElrF2TEh+PSgaepdT2zCFcCSf7vrouLcxdeEvZG5jg9ZCA==
+releaseDate: '2026-12-07T15:56:45.209Z'

@@ -1,11 +1,12 @@
-version: 4.21.1
+---
+version: 4.21.2
 files:
-  - url: FlyEnv-4.21.1-x64.deb
-    sha512: IPwUPuuCi7ziZRtX+qguw9jpGmdNIxAJ8R1O9WILb9tBEAgp9s9wqvn+GlJYa0lIukWfR4FjvP6H9qcoqQArPQ==
-    size: 142481220
-  - url: FlyEnv-4.21.1-x64.rpm
-    sha512: 3f+92rXp9wWfnM9fhQaIrbCzQnuXZwt6tC1Pinp+P7J6S6wpNSxainYph8J8HLivm0uZkVBMt2AL7hM7xvIrZg==
-    size: 121464909
-path: FlyEnv-4.21.1-x64.deb
-sha512: IPwUPuuCi7ziZRtX+qguw9jpGmdNIxAJ8R1O9WILb9tBEAgp9s9wqvn+GlJYa0lIukWfR4FjvP6H9qcoqQArPQ==
-releaseDate: '2026-11-23T06:02:13.338Z'
+- url: FlyEnv-4.21.2-x64.deb
+  sha512: RHg79pXQNcL7FAB35mmMZkzWYjmC1xgRLxVTbFsxmHeK5slwHgqh+T11G3QtviyADvqTYa64irJ4ItvX/rhwCQ==
+  size: 142474036
+- url: FlyEnv-4.21.2-x64.rpm
+  sha512: NnQkDVWv1AzRgqhT0RCx81jqqifgUH8n7qc0WTFldR/oWrOmhi/XUr/hRo53Rs/KK3/5kaS61FiCwkNDOW2i3w==
+  size: 121527117
+path: FlyEnv-4.21.2-x64.deb
+sha512: RHg79pXQNcL7FAB35mmMZkzWYjmC1xgRLxVTbFsxmHeK5slwHgqh+T11G3QtviyADvqTYa64irJ4ItvX/rhwCQ==
+releaseDate: '2026-12-07T15:56:45.209Z'

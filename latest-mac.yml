@@ -1,21 +1,18 @@
-version: 4.21.1
+---
+version: 4.21.2
 files:
-  -
-    url: FlyEnv-4.21.1-mac.zip
-    sha512: 3XL3nJci9+RaitCmmK74DgpTFWP7tzvNdrnE3HoAc8+dyje1N0aY9Li/WZnUzLeQiF9ul++r7sTBVuNY/SF6TQ==
-    size: 178020981
-  -
-    url: FlyEnv-4.21.1-arm64-mac.zip
-    sha512: uAGh9Vi/wwLrBgXAsCztVKZWRF6e2LK5rmDJbSGHCpGCDPe/begwsNQ8YODfhj57f9sw+hIhjnAekjJKWYFHjw==
-    size: 168489744
-  -
-    url: FlyEnv-4.21.1.dmg
-    sha512: pOioQuAydTw6RUqTmf9kOds3Givx9SqMjcnEn1m2SLOwp3fIcjagwVwKOPgDR/z4Le0xj2o2m3If/2uh9+xRHQ==
-    size: 186519450
-  -
-    url: FlyEnv-4.21.1-arm64.dmg
-    sha512: IgCUOFDo26/MRYOuRQGSpXlEvh6MJ0/F7y32vXkm2Q/EQDMYxPUJgZY4leHB7hMTVB51tXr5cdobOXSb+a18vw==
-    size: 176892631
-path: FlyEnv-4.21.1-mac.zip
-sha512: 3XL3nJci9+RaitCmmK74DgpTFWP7tzvNdrnE3HoAc8+dyje1N0aY9Li/WZnUzLeQiF9ul++r7sTBVuNY/SF6TQ==
-releaseDate: '2026-11-23T06:10:52.281Z'
+- url: FlyEnv-4.21.2-mac.zip
+  sha512: b0F0Bpa9YQaQBscYJYqTOx7FwRqHZBXHAOqpH/zRMdIX36EXAEU2pP6GeDNVcZVZQj+rEm0/F5/WV1mLaLVd8g==
+  size: 178126580
+- url: FlyEnv-4.21.2-arm64-mac.zip
+  sha512: RegiilqORkhbdd9XLF//ukNXkXfwXKWV6E7MuA/bJvWrURgxMajIFDFaJ3Agfodc73gApc4jj+mih/eaI3XSaw==
+  size: 168595456
+- url: FlyEnv-4.21.2.dmg
+  sha512: GkXE5MCTFTqqOPFi1Xgqxq4u6Ruw47f7ESDTrylOxVJTYr/suYG49GtsLyyy3aAk3qR5blLfqYhUQT7GJ7nHdQ==
+  size: 186629592
+- url: FlyEnv-4.21.2-arm64.dmg
+  sha512: ZQYVSmi7mKzeSHRVoyeXMfxgf9k2n9N7DfbLvGXMsAQ31izZhPC2Et5Dt4qiJ+BMClRUZvcg0/Gd4B5++mThKg==
+  size: 177011449
+path: FlyEnv-4.21.2-mac.zip
+sha512: b0F0Bpa9YQaQBscYJYqTOx7FwRqHZBXHAOqpH/zRMdIX36EXAEU2pP6GeDNVcZVZQj+rEm0/F5/WV1mLaLVd8g==
+releaseDate: '2026-12-07T15:56:45.209Z'
