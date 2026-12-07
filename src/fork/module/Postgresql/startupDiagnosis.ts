@@ -49,7 +49,7 @@ export const WINDOWS_EXCLUDED_PORT_COMMAND =
 
 /** 时间戳 + 进程号前缀，例如 `2026-11-15 13:26:09.517 CST [49856] ` */
 const TIMESTAMP_PREFIX =
-  /^\s*\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:[.,]\d+)?\s*(?:[A-Za-z]{2,6})?\s*\[\d+\]\s*/
+  /^\s*\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:[.,]\d+)?\s*(?:[A-Za-z]{2,6}|[+-]\d{2}(?::?\d{2})?)?\s*\[\d+\]\s*/
 
 /** 严重级别必须在去掉时间戳后先识别，否则 `FATAL:` 会被当成前缀的一部分吃掉 */
 const SEVERITY_LABEL =
@@ -62,6 +62,8 @@ const SHUTDOWN_MARKER = /database system is shut down|数据库系统已关闭/i
 
 const FATAL_SEVERITY = /^(FATAL|PANIC)$|^致命错误$/i
 const BIND_FAILURE = /无法绑定|could not bind/i
+const SOCKET_FAILURE =
+  /could not create (?:any TCP\/IP sockets|listen socket)|无法创建任何 TCP\/IP 套接字|无法为.*创建监听套接字/i
 const PERMISSION_DENIED = /Permission denied|permission denied|权限不足|拒绝访问/i
 const ADDRESS_IN_USE = /Address already in use|address already in use|地址已被占用|端口已被占用/i
 const STALE_POSTMASTER_PID = /postmaster\.pid[\s\S]{0,120}?(?:already exists|已存在|exists|锁文件)/i
@@ -132,8 +134,7 @@ function lastEntry(
  * - 只有绑定失败/权限提示时，如果它之后出现了正常关闭且没有致命错误，
  *   说明这是已经结束的历史尝试，不再上报。
  */
-function effectiveFailure(section: string): StartupLogEntry | undefined {
-  const entries = collectEntries(section)
+function effectiveFailure(entries: StartupLogEntry[]): StartupLogEntry | undefined {
   const fatal = lastEntry(entries, (entry) => FATAL_SEVERITY.test(entry.severity))
   if (fatal) return fatal
   const failure = lastEntry(entries, isFailureEntry)
@@ -150,7 +151,7 @@ function formatEntry(entry: StartupLogEntry): string {
 /** 本次启动的错误行；没有就返回 ''，调用方据此回退原始错误 */
 export function extractPostgresStartupError(logText: string): string {
   if (!logText) return ''
-  const failure = effectiveFailure(currentStartupSection(logText))
+  const failure = effectiveFailure(collectEntries(currentStartupSection(logText)))
   return failure ? formatEntry(failure) : ''
 }
 
@@ -170,8 +171,8 @@ export function classifyPostgresStartupFailure(
     Number.isInteger(input.port) && (input.port as number) > 0
       ? (input.port as number)
       : POSTGRES_DEFAULT_PORT
-  const section = currentStartupSection(input.logText ?? '')
-  const failure = effectiveFailure(section)
+  const entries = collectEntries(currentStartupSection(input.logText))
+  const failure = effectiveFailure(entries)
   const diagnosis: PostgresStartupDiagnosis = {
     kind: 'unknown',
     port,
@@ -179,21 +180,32 @@ export function classifyPostgresStartupFailure(
   }
   if (!failure) return diagnosis
 
-  if (STALE_POSTMASTER_PID.test(section)) {
+  let cause = failure.message
+  if (SOCKET_FAILURE.test(cause)) {
+    const bind = lastEntry(
+      entries,
+      (entry) =>
+        entry.index < failure.index &&
+        BIND_FAILURE.test(entry.message) &&
+        (PERMISSION_DENIED.test(entry.message) || ADDRESS_IN_USE.test(entry.message))
+    )
+    if (bind) cause = bind.message
+  }
+  if (STALE_POSTMASTER_PID.test(cause)) {
     diagnosis.kind = 'stale-pid'
     return diagnosis
   }
-  if (BIND_FAILURE.test(section) && PERMISSION_DENIED.test(section)) {
+  if (BIND_FAILURE.test(cause) && PERMISSION_DENIED.test(cause)) {
     // 只有本次绑定确实被拒绝，才提示 Windows 保留端口段
     diagnosis.kind = 'port-permission'
     if (input.windows) diagnosis.hintCommand = WINDOWS_EXCLUDED_PORT_COMMAND
     return diagnosis
   }
-  if (ADDRESS_IN_USE.test(section)) {
+  if (ADDRESS_IN_USE.test(cause)) {
     diagnosis.kind = 'port-occupied'
     return diagnosis
   }
-  if (PERMISSION_DENIED.test(section)) {
+  if (PERMISSION_DENIED.test(cause)) {
     diagnosis.kind = 'data-dir-permission'
     return diagnosis
   }
@@ -202,12 +214,12 @@ export function classifyPostgresStartupFailure(
 }
 
 /** 启动前记录日志长度，失败时据此只读本次新增内容 */
-export async function postgresLogSize(filePath: string): Promise<number> {
+export async function postgresLogSize(filePath: string): Promise<number | undefined> {
   try {
     const info = await stat(filePath)
-    return info.isFile() ? info.size : 0
-  } catch {
-    return 0
+    return info.isFile() ? info.size : undefined
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === 'ENOENT' ? 0 : undefined
   }
 }
 
@@ -218,10 +230,10 @@ export async function postgresLogSize(filePath: string): Promise<number> {
  */
 export async function readPostgresLogAppend(
   filePath: string,
-  offset: number,
+  offset: number | undefined,
   limit = POSTGRES_LOG_READ_LIMIT
 ): Promise<string> {
-  if (!Number.isFinite(offset) || offset < 0 || limit <= 0) return ''
+  if (offset === undefined || !Number.isFinite(offset) || offset < 0 || limit <= 0) return ''
   let handle: Awaited<ReturnType<typeof open>> | undefined
   try {
     handle = await open(filePath, 'r')

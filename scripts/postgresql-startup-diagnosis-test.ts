@@ -185,6 +185,54 @@ await test('日志读取失败返回空串，调用方据此回退原始错误',
   assert.equal(await readPostgresLogAppend(join(root, 'big.log'), 10 ** 9), '')
 })
 
+await test('权限错误只归属产生它的日志行', () => {
+  const diagnosis = classifyPostgresStartupFailure({
+    windows: true,
+    logText: [
+      'LOG: could not bind IPv6 address "::1": Address already in use',
+      'FATAL: could not open file pg_hba.conf: Permission denied'
+    ].join('\n')
+  })
+  assert.equal(diagnosis.detail, 'FATAL: could not open file pg_hba.conf: Permission denied')
+  assert.equal(diagnosis.hintCommand, undefined)
+  assert.equal(diagnosis.kind, 'data-dir-permission')
+})
+
+await test('保留端口提示必须与最终启动失败有关', () => {
+  const logText = 'LOG: could not bind IPv6 address "::1": Permission denied\n'
+  const diagnosis = classifyPostgresStartupFailure({
+    windows: true,
+    logText: logText + 'FATAL: database files are incompatible with server'
+  })
+  assert.equal(diagnosis.kind, 'unknown')
+  assert.equal(diagnosis.hintCommand, undefined)
+})
+
+await test('数字时区前缀不影响 FATAL 识别', () => {
+  for (const zone of ['+03', '-04', '+0530', '-03:30']) {
+    const log = `2026-12-06 12:00:00 ${zone} [94122] FATAL: could not load missing-hba.conf`
+    assert.equal(extractPostgresStartupError(log), 'FATAL: could not load missing-hba.conf')
+  }
+})
+
+await test('启动前无法确定偏移时，即使失败后能读取也跳过历史日志', async () => {
+  const file = join(root, 'historical.log')
+  await writeFile(file, 'FATAL: historical failure\n')
+  for (const invalid of [root, file + '\0']) {
+    const offset = await postgresLogSize(invalid)
+    assert.equal(offset, undefined)
+    assert.equal(await readPostgresLogAppend(file, offset), '')
+  }
+})
+
+await test('首次启动创建日志时从头读取本次内容', async () => {
+  const file = join(root, 'first-start.log')
+  const offset = await postgresLogSize(file)
+  assert.equal(offset, 0)
+  await writeFile(file, 'FATAL: first start failed\n')
+  assert.equal(await readPostgresLogAppend(file, offset), 'FATAL: first start failed\n')
+})
+
 await rm(root, { recursive: true, force: true })
 
 console.log(`${passed} passed, ${failures.length} failed`)

@@ -835,7 +835,7 @@ class Manager extends Base {
       const explainStartFailure = async (
         service: string,
         original: unknown,
-        logStartOffset: number
+        logStartOffset: number | undefined
       ) => {
         try {
           const logText = await readPostgresLogAppend(logFile, logStartOffset)
