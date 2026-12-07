@@ -1,6 +1,8 @@
 name: Build FlyEnv macOS Packages
 on:
+  workflow_call:
   push:
+    branches: ['**']
     paths:
       - 'build/macos.build.yml' # 触发路径参考 Linux 配置
 

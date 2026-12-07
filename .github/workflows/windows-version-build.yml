@@ -1,5 +1,6 @@
 name: Build FlyEnv Windows Packages
 on:
+  workflow_call:
   workflow_dispatch:
   push:
     branches:
@@ -13,7 +14,7 @@ permissions:
 
 jobs:
   build-windows:
-    if: github.ref == 'refs/heads/master'
+    if: github.ref == 'refs/heads/master' || (github.event_name == 'push' && github.ref_type == 'tag')
     name: Build Windows Packages (x64)
     runs-on: windows-2022
     # Two release-signing requests may each wait for manual approval.
@@ -175,12 +176,32 @@ jobs:
           wait-for-completion-timeout-in-seconds: 1800
           output-artifact-directory: 'release/signed'
 
+      - name: Generate update metadata from the signed installer
+        shell: bash
+        run: |
+          node --input-type=commonjs <<'NODE'
+          const fs = require('node:fs')
+          const { buildBlockMap } = require('app-builder-lib/out/targets/blockmap/blockmap')
+          const YAML = require('yamljs')
+          const { version } = require('./package.json')
+          const name = `FlyEnv-Setup-${version}.exe`
+          async function main() {
+            const { sha512, size } = await buildBlockMap(
+              `release/signed/${name}`, 'gzip', `release/${name}.blockmap`
+            )
+            const info = { version, files: [{ url: name, sha512, size }], path: name, sha512,
+              releaseDate: new Date().toISOString() }
+            fs.writeFileSync('release/latest.yml', YAML.stringify(info, 4, 2))
+          }
+          main().catch(error => { console.error(error); process.exitCode = 1 })
+          NODE
+
       - name: Upload signed artifacts
         uses: actions/upload-artifact@v4
         with:
           name: FlyEnv-Windows-x64
+          if-no-files-found: error
           path: |
             release/signed/*.exe
-            release/*.msi
-            release/*.yml
-            release/*.blockmap
+            release/latest.yml
+            release/*.exe.blockmap

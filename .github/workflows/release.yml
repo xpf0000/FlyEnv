@@ -1,0 +1,109 @@
+name: Publish FlyEnv Release
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    if: github.event.deleted == false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify version and release commit
+        run: |
+          version=$(node -p "require('./package.json').version")
+          [[ "$GITHUB_REF_NAME" == "v$version" ]]
+          # Windows release signing previously accepted only builds from master.
+          git merge-base --is-ancestor HEAD origin/master
+
+  macos:
+    needs: version
+    uses: ./.github/workflows/macos-version-build.yml
+    secrets: inherit
+
+  linux:
+    needs: version
+    uses: ./.github/workflows/linux-version-build.yml
+
+  windows:
+    needs: version
+    uses: ./.github/workflows/windows-version-build.yml
+    secrets: inherit
+
+  publish:
+    needs: [macos, linux, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: '{FlyEnv-macOS-*,packages-*,FlyEnv-Windows-x64}'
+          path: artifacts
+      - name: Prepare release files and update manifests
+        run: ruby .github/scripts/prepare-release.rb artifacts release-assets
+      - name: Publish complete release
+        run: |
+          state=$(gh release view "$TAG" --json isDraft --jq .isDraft) || state=missing
+          if [[ "$state" == false ]]; then
+            echo "$TAG is already public."
+            exit 0
+          fi
+          if [[ "$state" == missing ]]; then
+            awk -v heading="## [${TAG#v}]" '/^## \[/ { if (found) exit; found=($1 " " $2 == heading); next } found {print}' RELEASE_NOTES.md > "$RUNNER_TEMP/notes.md"
+            if grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
+              notes=(--notes-file "$RUNNER_TEMP/notes.md")
+            else
+              notes=(--generate-notes)
+            fi
+            gh release create "$TAG" --verify-tag --draft --title "$TAG" "${notes[@]}"
+          fi
+          gh release upload "$TAG" release-assets/* --clobber
+          gh release edit "$TAG" --draft=false
+
+  update-manifests:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+      - name: Update the manifests used by existing FlyEnv clients
+        run: |
+          manifests=(latest.yml latest-mac.yml latest-mac-arm64.yml latest-linux.yml latest-linux-arm64.yml)
+          # Never roll back the update feed when retrying an older release.
+          current=$(ruby -ryaml -e 'puts YAML.load_file("latest.yml").fetch("version")')
+          if [[ "$(printf '%s\n' "$current" "${TAG#v}" | sort -V | tail -1)" != "${TAG#v}" ]]; then
+            exit 0
+          fi
+          gh release download "$TAG" --pattern 'latest*.yml' --dir "$RUNNER_TEMP/update-feed"
+          for file in "${manifests[@]}"; do
+            cp "$RUNNER_TEMP/update-feed/$file" "$file"
+          done
+          git add -- "${manifests[@]}"
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Update FlyEnv manifests for $TAG"
+          git push origin HEAD:master

@@ -1,6 +1,8 @@
 name: Build FlyEnv Linux Packages
 on:
+  workflow_call:
   push:
+    branches: ['**']
     paths:
       - 'build/linux.build.yml'
 
