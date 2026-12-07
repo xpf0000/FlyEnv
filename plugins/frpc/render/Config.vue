@@ -1,62 +1,32 @@
 <template>
-  <div v-loading="frpcController.loadingRaw" class="module-config">
-    <el-alert
-      v-if="frpcController.rawError"
-      :title="frpcController.rawError"
-      type="error"
-      :closable="false"
-    />
-    <el-card v-if="profile">
-      <template #header>{{ profile }}</template>
-      <el-input
-        v-model="content"
-        type="textarea"
-        :rows="20"
-        :disabled="frpcController.working"
-        :aria-label="t('tomlConfig')"
-        spellcheck="false"
-        class="font-mono"
-      />
-      <template #footer>
-        <el-button
-          type="primary"
-          :loading="frpcController.working"
-          :disabled="content === original"
-          @click="save"
-        >
-          {{ I18nT('conf.save') }}
-        </el-button>
-      </template>
-    </el-card>
+  <Conf
+    v-if="file"
+    :file="file"
+    :type-flag="typeFlag"
+    file-ext="toml"
+    config-language="ini"
+    :show-commond="false"
+    :show-load-default="false"
+  />
+  <div v-else v-loading="frpcController.loadingConfigs" class="module-config">
+    <el-alert v-if="error" :title="error" type="error" :closable="false" />
   </div>
 </template>
 
 <script lang="ts" setup>
+  import { onMounted, ref } from 'vue'
   import { t } from '../../frp-shared/lang/render'
-  import { onBeforeUnmount, onMounted, ref } from 'vue'
-  import { I18nT } from '@lang/index'
+  import Conf from '@/components/Conf/index.vue'
   import { frpcController } from './controller'
+  import { typeFlag } from './Module'
 
   const props = defineProps<{ name?: string }>()
-  const profile = ref('')
-  const content = ref('')
-  const original = ref('')
-  let mounted = true
-
-  onBeforeUnmount(() => {
-    mounted = false
-  })
-
+  const file = ref('')
+  const error = ref('')
   onMounted(async () => {
-    const raw = await frpcController.loadRaw(props.name || undefined)
-    if (!mounted || !raw) return
-    profile.value = raw.name
-    original.value = raw.content
-    content.value = raw.content
+    const rows = await frpcController.loadConfigs()
+    const profile = rows?.find((row) => (props.name ? row.name === props.name : row.active))
+    if (profile) file.value = profile.path
+    else error.value = frpcController.configError || t('fileMissing')
   })
-
-  async function save() {
-    const draft = content.value
-    if (await frpcController.saveRaw(profile.value, original.value, draft)) original.value = draft
-  }
 </script>

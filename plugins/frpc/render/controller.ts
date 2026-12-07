@@ -2,12 +2,11 @@ import { t } from '../../frp-shared/lang/render'
 import { ElMessage } from 'element-plus'
 import { BrewStore } from '@/store/brew'
 import { reactiveBind } from '@/util/Index'
-import { forkRequest, nodeRequest, privateForkRequest } from '../../frp-shared/renderer'
+import { forkRequest, nodeRequest } from '../../frp-shared/renderer'
 import { frpcModuleId } from '../config'
 import type { ProxyRow } from '../config'
 import type { ConfigRow } from '../fork/profiles'
 
-type RawConfig = { name: string; content: string }
 type EditableProxy = ProxyRow & { editable: boolean }
 
 class FrpcController {
@@ -16,23 +15,25 @@ class FrpcController {
   profile = ''
   loadingConfigs = false
   loadingProxies = false
-  loadingRaw = false
-  rawError = ''
+  configError = ''
   working = false
   picking = false
 
-  private configFlight?: Promise<void>
+  private configFlight?: Promise<ConfigRow[] | undefined>
   private proxyFlight?: Promise<void>
-  private rawGeneration = 0
 
   loadConfigs() {
     this.loadingConfigs = true
+    this.configError = ''
     this.configFlight ??= this.request<ConfigRow[]>('listConfigs')
       .then((rows) => {
         this.configs = rows
+        return rows
       })
       .catch((error: Error) => {
+        this.configError = error.message
         ElMessage.error(error.message)
+        return undefined
       })
       .finally(() => {
         this.loadingConfigs = false
@@ -109,29 +110,6 @@ class FrpcController {
       t('proxyDeleted'),
       true,
       'proxies'
-    )
-  }
-
-  async loadRaw(name?: string) {
-    const generation = ++this.rawGeneration
-    this.loadingRaw = true
-    this.rawError = ''
-    try {
-      const result = await privateForkRequest<RawConfig>(frpcModuleId, 'getRawConfig', name)
-      return this.rawGeneration === generation ? result : undefined
-    } catch (error) {
-      if (this.rawGeneration === generation) this.rawError = (error as Error).message
-      return undefined
-    } finally {
-      if (this.rawGeneration === generation) this.loadingRaw = false
-    }
-  }
-
-  saveRaw(name: string, previous: string, content: string) {
-    return this.change(
-      () => privateForkRequest<boolean>(frpcModuleId, 'saveRawConfig', name, previous, content),
-      t('configSaved'),
-      true
     )
   }
 

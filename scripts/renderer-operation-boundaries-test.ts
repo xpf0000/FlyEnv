@@ -793,6 +793,12 @@ assert.match(
   /reactiveBind\(\s*new MemoryMaintenanceController/
 )
 
+const frpcConfigPage = readFileSync(join(root, 'plugins/frpc/render/Config.vue'), 'utf8')
+assert.match(frpcConfigPage, /import Conf from '@\/components\/Conf\/index\.vue'/)
+assert.match(frpcConfigPage, /:file="file"/)
+assert.match(frpcConfigPage, /frpcController\.loadConfigs\(\)/)
+assert.doesNotMatch(frpcConfigPage, /<el-input|IPC\.send|fs\.writeFile|\.restart\(/)
+
 // Include the LanguageProjects entry-page guards and its existing PID lifecycle contract.
 const phpAside = readFileSync(join(componentsDir, 'PHP/aside.vue'), 'utf8')
 const languageProjectAside = readFileSync(join(componentsDir, 'LanguageProjects/ASide.vue'), 'utf8')
