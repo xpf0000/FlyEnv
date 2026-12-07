@@ -35,6 +35,10 @@
               </el-button>
             </template>
           </el-popover>
+          <el-button v-if="manageItem" link class="ml-1" @click.stop="toManage(manageItem)">
+            <SetUp class="w-[18px] h-[18px] mr-1"></SetUp>
+            <span>{{ I18nT('mysql.manage') }}</span>
+          </el-button>
         </template>
         <template #action="{ row }">
           <li @click.stop="toManage(row)">
@@ -57,7 +61,7 @@
 </template>
 
 <script lang="ts" setup>
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
   import Service from '../ServiceManager/index.vue'
   import Config from './Config.vue'
   import Logs from './Logs.vue'
@@ -89,6 +93,10 @@
     })
   }
   const brewStore = BrewStore()
+  const manageItem = computed(() => {
+    const installed = brewStore.module('mariadb').installed
+    return installed.find((v) => v.run && v.version) ?? installed.find((v) => v.version)
+  })
   brewStore
     .module('mariadb')
     .fetchInstalled()
