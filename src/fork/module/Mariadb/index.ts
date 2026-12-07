@@ -1335,16 +1335,37 @@ datadir=${dataDir}`
       const password = version?.rootPassword ?? 'root'
       const error: any = []
 
+      const env: NodeJS.ProcessEnv = { ...process.env }
+      if (password) {
+        env.MYSQL_PWD = password
+      } else {
+        delete env.MYSQL_PWD
+      }
+
       const time = format(new Date(), 'yyyy-MM-dd-HH-mm-ss')
       for (const database of databases) {
         const file = join(saveDir, `${database}-backup-${time}.sql`)
-        const cammand = `"${bin}"${mariaDBClientTLSArgs(
-          version.version
-        )} -uroot -p${password} --port=${port} --host="127.0.0.1" --default-character-set=utf8mb4 --single-transaction --skip-add-locks --no-tablespaces ${database} > "${file}"`
+        const args = [
+          ...(supportsMariaDBZeroConfigSSL(version.version)
+            ? ['--skip-ssl-verify-server-cert']
+            : []),
+          '-uroot',
+          `--port=${port}`,
+          '--host=127.0.0.1',
+          '--default-character-set=utf8mb4',
+          '--single-transaction',
+          '--skip-add-locks',
+          '--no-tablespaces',
+          `--result-file=${file}`,
+          database
+        ]
         try {
-          await execPromise(cammand)
+          await execFileAsync(bin, args, {
+            windowsHide: true,
+            shell: false,
+            env
+          })
         } catch {
-          // 错误可能回显含密码的 mysqldump argv；只返回固定错误文本。
           error.push(I18nT('mysql.backupFail', { database, error: 'mysqldump failed' }))
         }
       }

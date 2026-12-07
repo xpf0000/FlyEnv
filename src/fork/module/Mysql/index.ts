@@ -1490,19 +1490,34 @@ sql-mode=NO_ENGINE_SUBSTITUTION`
       const password = version?.rootPassword ?? 'root'
       const error: any = []
 
+      const env: NodeJS.ProcessEnv = { ...process.env }
+      if (password) {
+        env.MYSQL_PWD = password
+      } else {
+        delete env.MYSQL_PWD
+      }
+
       const time = format(new Date(), 'yyyy-MM-dd-HH-mm-ss')
       for (const database of databases) {
         const file = join(saveDir, `${database}-backup-${time}.sql`)
-        let cammand = ``
-        if (compareVersions(version.version!, '8.0.0') === 1) {
-          cammand = `"${bin}" -uroot -p${password} --port=${port} --host="127.0.0.1" --default-character-set=utf8mb4 --single-transaction --column-statistics=0 --no-tablespaces ${database} > "${file}"`
-        } else {
-          cammand = `"${bin}" -uroot -p${password} --port=${port} --host="127.0.0.1" --default-character-set=utf8mb4 --single-transaction --no-tablespaces ${database} > "${file}"`
-        }
+        const args = [
+          '-uroot',
+          `--port=${port}`,
+          '--host=127.0.0.1',
+          '--default-character-set=utf8mb4',
+          '--single-transaction',
+          ...(compareVersions(version.version!, '8.0.0') === 1 ? ['--column-statistics=0'] : []),
+          '--no-tablespaces',
+          `--result-file=${file}`,
+          database
+        ]
         try {
-          await execPromise(cammand)
+          await execFileAsync(bin, args, {
+            windowsHide: true,
+            shell: false,
+            env
+          })
         } catch {
-          // exec 异常可能包含带口令的 mysqldump 命令，错误返回只带数据库名和稳定提示。
           error.push(I18nT('mysql.backupFail', { database, error: 'mysqldump failed' }))
         }
       }
