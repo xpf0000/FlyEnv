@@ -47,7 +47,7 @@ export const HermesProviders: ProviderItem[] = [
   {
     name: 'MiniMax',
     baseUrl: 'https://api.minimax.io/v1',
-    models: ['MiniMax-M3.1-Flash', 'MiniMax-M3'],
+    models: ['MiniMax-M3.1-Flash', 'MiniMax-M4', 'MiniMax-M3'],
     modelDetails: [
       {
         id: 'MiniMax-M3.1-Flash',
@@ -57,6 +57,23 @@ export const HermesProviders: ProviderItem[] = [
           input: 0.15,
           output: 0.6,
           cacheRead: 0.015,
+          cacheWrite: null
+        },
+        inputModalities: ['text', 'image', 'video'],
+        thinking: ['adaptive'],
+        thinkingDefaults: { openai: 'adaptive', anthropic: 'adaptive' },
+        reasoningEffort: ['low', 'medium', 'high', 'xhigh', 'max'],
+        reasoningEffortDefault: 'max',
+        serviceTierSupported: false
+      },
+      {
+        id: 'MiniMax-M4',
+        contextWindow: 1000000,
+        maxOutputTokens: 262144,
+        pricingUsdPerMillionTokens: {
+          input: 0.8,
+          output: 3.1,
+          cacheRead: 0.05,
           cacheWrite: null
         },
         inputModalities: ['text', 'image', 'video'],
