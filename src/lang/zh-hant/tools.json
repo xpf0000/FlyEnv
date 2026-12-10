@@ -259,5 +259,22 @@
       "lab": "實驗室",
       "bw": "黑白"
     }
-  }
+  },
+  "color-picker-title": "取色器",
+  "color-picker-palette": "調色盤",
+  "color-picker-selected-color": "已選顏色",
+  "color-picker-copy": "複製",
+  "color-picker-pick-from-image": "從圖片取色",
+  "color-picker-open-image": "開啟圖片…",
+  "color-picker-drop-hint": "或將檔案拖放到此處",
+  "color-picker-drop-empty-title": "拖放圖片到此處或開啟檔案",
+  "color-picker-click-to-pin": "點擊釘選並複製",
+  "color-picker-under-cursor": "游標位置",
+  "color-picker-pinned": "已釘選",
+  "color-picker-clear": "清空",
+  "color-picker-fit": "符合",
+  "color-picker-unsupported-format": "不支援的圖片格式",
+  "color-picker-decode-failed": "圖片解碼失敗",
+  "color-picker-loading": "正在載入圖片…",
+  "color-picker-clear-image": "清除圖片"
 }

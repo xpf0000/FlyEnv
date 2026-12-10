@@ -259,5 +259,22 @@
       "lab": "Lab",
       "bw": "Hitam & Putih"
     }
-  }
+  },
+  "color-picker-title": "Pemilih Warna",
+  "color-picker-palette": "PALET",
+  "color-picker-selected-color": "WARNA TERPILIH",
+  "color-picker-copy": "Salin",
+  "color-picker-pick-from-image": "AMBIL DARI GAMBAR",
+  "color-picker-open-image": "Buka gambar…",
+  "color-picker-drop-hint": "atau seret dan jatuhkan file di sini",
+  "color-picker-drop-empty-title": "Jatuhkan gambar di sini atau buka file",
+  "color-picker-click-to-pin": "Klik untuk sematkan dan salin",
+  "color-picker-under-cursor": "DI BAWAH KURSOR",
+  "color-picker-pinned": "DISEMATKAN",
+  "color-picker-clear": "Hapus Semua",
+  "color-picker-fit": "Sesuaikan",
+  "color-picker-unsupported-format": "Format gambar tidak didukung",
+  "color-picker-decode-failed": "Gagal memuat gambar",
+  "color-picker-loading": "Memuat gambar…",
+  "color-picker-clear-image": "Hapus gambar"
 }

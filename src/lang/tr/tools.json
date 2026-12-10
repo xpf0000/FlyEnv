@@ -259,5 +259,22 @@
       "lab": "Lab",
       "bw": "Siyah ve beyaz"
     }
-  }
+  },
+  "color-picker-title": "Color Picker",
+  "color-picker-palette": "PALETTE",
+  "color-picker-selected-color": "SELECTED COLOR",
+  "color-picker-copy": "Copy",
+  "color-picker-pick-from-image": "PICK FROM IMAGE",
+  "color-picker-open-image": "Open image…",
+  "color-picker-drop-hint": "or drag and drop a file here",
+  "color-picker-drop-empty-title": "Drop an image here or open a file",
+  "color-picker-click-to-pin": "Click to pin and copy",
+  "color-picker-under-cursor": "UNDER CURSOR",
+  "color-picker-pinned": "PINNED",
+  "color-picker-clear": "Clear",
+  "color-picker-fit": "Fit",
+  "color-picker-unsupported-format": "Unsupported image format",
+  "color-picker-decode-failed": "Failed to decode image",
+  "color-picker-loading": "Loading image…",
+  "color-picker-clear-image": "Clear image"
 }
