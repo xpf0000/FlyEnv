@@ -265,5 +265,22 @@
       "lab": "实验室",
       "bw": "黑白"
     }
-  }
+  },
+  "color-picker-title": "取色器",
+  "color-picker-palette": "调色板",
+  "color-picker-selected-color": "已选颜色",
+  "color-picker-copy": "复制",
+  "color-picker-pick-from-image": "从图片取色",
+  "color-picker-open-image": "打开图片…",
+  "color-picker-drop-hint": "或将文件拖放到此处",
+  "color-picker-drop-empty-title": "拖放图片到此处或打开文件",
+  "color-picker-click-to-pin": "点击固定并复制",
+  "color-picker-under-cursor": "光标位置",
+  "color-picker-pinned": "已固定",
+  "color-picker-clear": "清空",
+  "color-picker-fit": "适应",
+  "color-picker-unsupported-format": "不支持的图片格式",
+  "color-picker-decode-failed": "图片解码失败",
+  "color-picker-loading": "正在加载图片…",
+  "color-picker-clear-image": "清除图片"
 }
