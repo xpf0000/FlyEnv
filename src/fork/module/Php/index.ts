@@ -1,5 +1,5 @@
-import { join, dirname } from 'path'
-import { createWriteStream, existsSync, statSync, unlinkSync } from 'fs'
+import { join, dirname, relative } from 'path'
+import { createWriteStream, existsSync, readdirSync, statSync, unlinkSync } from 'fs'
 import { Base } from '../Base'
 import { I18nT } from '@lang/runtime'
 import type { OnlineVersionItem, SoftInstalled } from '@shared/app'
@@ -42,6 +42,7 @@ import { isWindows, uuid } from '@shared/utils'
 import { currentServiceStopContext } from '@shared/ServiceStopContext'
 import { selectScopedPhpStop } from './ScopedStop'
 import { createHash } from 'node:crypto'
+import { homebrewKeg } from '@shared/HomebrewKeg'
 import { qualifyHomebrewCoreFormula } from '../../util/BrewFormula'
 import {
   loadedExtensionsCommand,
@@ -114,17 +115,44 @@ class Php extends Base {
       }
 
       if (!isWindows()) {
-        const localIni = join(
-          global.Server.PhpDir!,
-          `php-${createHash('sha256').update(version.bin).digest('hex').slice(0, 16)}`,
-          'php.ini'
-        )
+        const iniFor = (key: string) =>
+          join(
+            global.Server.PhpDir!,
+            `php-${createHash('sha256').update(key).digest('hex').slice(0, 16)}`,
+            'php.ini'
+          )
+        // A Homebrew point upgrade replaces the keg folder in version.bin. Key Homebrew kegs on
+        // formula + major.minor so php.ini edits survive it; other installs keep the bin key.
+        const keg = homebrewKeg(version.bin)
+        const localIni = iniFor(keg ? join(keg.formulaDir, keg.series) : version.bin)
         if (!existsSync(localIni)) {
           await mkdirp(dirname(localIni))
+          // Carry forward the php.ini earlier versions keyed on a keg's bin path. Kept old kegs
+          // of this series may hold the user's edits, so take the most recently changed one.
+          let previous = ''
+          if (keg) {
+            const binInKeg = relative(keg.kegDir, version.bin)
+            let kegNames: string[] = []
+            try {
+              kegNames = readdirSync(keg.formulaDir)
+            } catch {}
+            let changed = 0
+            for (const name of kegNames) {
+              if (homebrewKeg(join(keg.formulaDir, name))?.series !== keg.series) continue
+              const file = iniFor(join(keg.formulaDir, name, binInKeg))
+              const mtime = existsSync(file) ? statSync(file).mtimeMs : 0
+              if (mtime > changed) {
+                changed = mtime
+                previous = file
+              }
+            }
+          }
           const source =
-            ini && existsSync(ini) && !statSync(ini).isDirectory()
-              ? ini
-              : join(global.Server.Static!, 'tmpl/php.ini')
+            previous && existsSync(previous)
+              ? previous
+              : ini && existsSync(ini) && !statSync(ini).isDirectory()
+                ? ini
+                : join(global.Server.Static!, 'tmpl/php.ini')
           await copyFile(source, localIni)
         }
         resolve(localIni)

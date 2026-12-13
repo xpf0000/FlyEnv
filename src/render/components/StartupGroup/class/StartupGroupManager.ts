@@ -7,6 +7,7 @@ import { fs } from '@/util/NodeFn'
 import { StorageGetAsync, StorageSetAsync } from '@/util/Storage'
 import { StartupGroup } from './StartupGroup'
 import { StartupGroupCandidate } from './StartupGroupCandidate'
+import { findInstalledTarget, relinkMovedItems } from './StartupGroupInstalled'
 import { StartupGroupRuntime } from './StartupGroupRuntime'
 import { StartupGroupStore } from './StartupGroupStore'
 import type {
@@ -47,9 +48,10 @@ export class StartupGroupManagerService {
 
   resolveMember(item: StartupGroupItem): StartupGroupResolvedMember | undefined {
     if (item.type === 'service-version') {
-      const target = this.dependencies
-        .getInstalled(this.installedModule(item))
-        .find((candidate) => candidate.path === item.versionPath)
+      const target = findInstalledTarget(
+        this.dependencies.getInstalled(this.installedModule(item)),
+        item
+      )
       return target ? { type: item.type, target } : undefined
     }
     const target = this.dependencies
@@ -143,8 +145,33 @@ export class StartupGroupManagerService {
           if (!source.fetched) await source.fetchProject()
         })
       ])
+      await this.relinkUpgradedMembers(groups)
     } finally {
       this.loadingCount -= 1
+    }
+  }
+
+  /**
+   * Saves the new keg path for members whose Homebrew keg a point upgrade replaced, so the
+   * editor and later runs show the installed version. Each group is saved on its own and the
+   * save is best-effort: if it fails, the member still resolves through findInstalledTarget.
+   */
+  private async relinkUpgradedMembers(groups: StartupGroup[]) {
+    if (this.runner.executing) return
+    for (const group of [...groups]) {
+      const items = relinkMovedItems(group.items, (item) =>
+        this.dependencies.getInstalled(this.installedModule(item))
+      )
+      if (!items) continue
+      await this.store
+        .update(group.id, {
+          name: group.name,
+          description: group.description,
+          color: group.color,
+          continueOnFailure: group.continueOnFailure,
+          items
+        })
+        .catch(() => {})
     }
   }
 

@@ -1,6 +1,7 @@
 import type { AllAppModule } from '@/core/type'
 import { reactiveBind } from '@/util/Index'
 import { StartupGroup } from './StartupGroup'
+import { findInstalledTarget } from './StartupGroupInstalled'
 import { StartupGroupRunner } from './StartupGroupRunner'
 import type {
   StartupGroupAdapter,
@@ -91,7 +92,7 @@ export class StartupGroupRuntime {
   async installedTarget(item: StartupGroupItem): Promise<StartupGroupInstalledTarget | undefined> {
     if (item.type !== 'service-version') return undefined
     const installed = await this.dependencies.getInstalled(this.installedModule(item))
-    return installed.find((target) => target.path === item.versionPath)
+    return findInstalledTarget(installed, item)
   }
 
   async projectTarget(item: StartupGroupItem): Promise<StartupGroupProjectTarget | undefined> {
