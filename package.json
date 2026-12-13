@@ -31,6 +31,7 @@
     "test:service-start-diagnostics": "tsx scripts/service-start-diagnostics-test.ts",
     "test:postgresql-startup-diagnosis": "tsx scripts/postgresql-startup-diagnosis-test.ts",
     "test:startup-group-runner": "tsx scripts/startup-group-runner-test.ts",
+    "test:homebrew-keg-paths": "tsx scripts/homebrew-keg-paths-test.ts",
     "test:php-extension-sources": "tsx scripts/php-extension-sources-test.ts && tsx scripts/php-extension-sources-controller-test.ts",
     "test:php-loaded-extensions": "tsx scripts/php-loaded-extensions-test.ts",
     "dev": "yarn run clean:dev && yarn run build-dev-runner && cross-env NODE_ENV=development node electron/dev-runner.mjs",
