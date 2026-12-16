@@ -3,13 +3,9 @@
 Thank you to everyone who wishes to contribute to this project!
 This guide outlines the project's file structure, architecture, and interface style to help contributors get started quickly.
 
-## Branches
+## Choosing a branch
 
-The project has three branches, each corresponding to a different platform:
-
-- **master**: macOS & Windows & Linux
-
-Please select the appropriate branch based on your development environment.
+For macOS, Windows, and Linux, create your feature branch from `master` and target `master` when opening a pull request.
 
 ---
 
@@ -35,9 +31,20 @@ We welcome contributions to improve the interface design!
 
 ## Project Architecture and File Structure
 
-The application's workflow is illustrated below:
+When you start a service from the interface, the command and its result follow this path:
 
-![flow.png](./flow.png)
+```mermaid
+sequenceDiagram
+    participant UI as Renderer
+    participant Main as Main process
+    participant Fork as Forked process
+    UI->>Main: Request service start
+    Main->>Fork: Forward command
+    Fork-->>Main: Return result or error
+    Main-->>UI: Relay result or error
+```
+
+To trace a command in the source, start with [ForkManager](./src/main/core/ForkManager.ts) and [ForkItem](./src/main/core/ForkItem.ts), then follow it into the [fork entry point](./src/fork/index.ts).
 
 ### Main Process
 
