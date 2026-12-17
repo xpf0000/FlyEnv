@@ -1,4 +1,14 @@
 {
+  "sidebarSwitch": {
+    "loading": "Memuat data modul. Harap tunggu.",
+    "busy": "Operasi layanan sedang berlangsung. Harap tunggu.",
+    "installVersion": "Tidak ada versi yang dapat digunakan. Buka tab Versi untuk mengunduh versi atau periksa versi yang terpasang.",
+    "addProject": "Tambahkan proyek dan aktifkan opsi layanannya untuk menggunakan sakelar ini.",
+    "addService": "Tambahkan layanan ke modul ini terlebih dahulu.",
+    "addTunnel": "Tambahkan tunnel Cloudflare terlebih dahulu.",
+    "addInstance": "Buat instance basis data terlebih dahulu.",
+    "installModule": "Buka modul ini dan pasang terlebih dahulu."
+  },
   "setaliase": "Atur Alias",
   "env": "Lingkungan",
   "alias": "Alias",

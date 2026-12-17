@@ -38,6 +38,7 @@
   "fastcgiWorkerCount": "Jumlah worker",
   "fastcgiWorkerInvalid": "Masukkan bilangan bulat dari {min} hingga {max}.",
   "fastcgiWorkerRestart": "Mulai ulang layanan PHP sekarang untuk menerapkan jumlah worker FastCGI yang baru?",
+  "projectSwitchDisabledTip": "PHP adalah modul bahasa. Tambahkan proyek PHP dan aktifkan opsi layanannya untuk menggunakan sakelar ini. Untuk menjalankan PHP bagi situs web, gunakan modul PHP-FPM.",
   "windowsSourcePecl": "PECL",
   "windowsSourcePie": "PIE",
   "windowsChooseVersion": "Choose extension version",
