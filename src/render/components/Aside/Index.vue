@@ -90,29 +90,38 @@
           </li>
         </el-tooltip>
       </ul>
+      <div v-if="appStore.asideExpanded" class="px-3">
+        <el-input v-model="searchKeyword" :placeholder="I18nT('common.action.search')" clearable />
+      </div>
       <el-scrollbar>
         <ul class="menu top-menu" @mouseover="onMenuMouseOver" @mouseleave="onMenuMouseLeave">
-          <template v-for="(item, _index) in allModule" :key="_index">
+          <template v-for="(item, _index) in visibleModule" :key="item.key">
             <div
               :style="
                 {
                   marginTop: _index === 0 ? '15px' : null
                 } as any
               "
-              class="module-type flex items-center gap-3 pb-3 pl-1 text-sm mb-3 mt-5 text-zinc-600 dark:text-gray-300"
+              class="module-type flex cursor-pointer select-none items-center gap-3 pb-3 pl-1 text-sm mb-3 mt-5 text-zinc-600 dark:text-gray-300"
+              @click="toggleGroup(item.key)"
             >
               <span class="shrink-0">{{ item.label }}</span>
               <span
                 aria-hidden="true"
                 class="h-px flex-1 bg-[var(--flyenv-sidebar-divider-color)]"
               ></span>
+              <span class="shrink-0 text-xs opacity-60">
+                {{ isGroupCollapsed(item) ? '▸' : '▾' }}
+              </span>
             </div>
-            <template v-for="(i, _j) in item.sub" :key="_j">
-              <template v-if="isCustomerModule(i)">
-                <CustomerModule :item="i" />
-              </template>
-              <template v-else>
-                <component :is="getAsideComponent(i)"></component>
+            <template v-if="!isGroupCollapsed(item)">
+              <template v-for="(i, _j) in item.sub" :key="_j">
+                <template v-if="isCustomerModule(i)">
+                  <CustomerModule :item="i" />
+                </template>
+                <template v-else>
+                  <component :is="getAsideComponent(i)"></component>
+                </template>
               </template>
             </template>
           </template>
@@ -144,7 +153,7 @@
 </template>
 
 <script lang="ts" setup>
-  import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+  import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
   import IPC from '@/util/IPC'
   import { AppStore } from '@/store/app'
   import { I18nT } from '@lang/index'
@@ -183,6 +192,7 @@
 
   type AsideEntry = AppModuleItem | ModuleCustomer
   type AsideGroup = {
+    key: string
     label: string
     sub: AsideEntry[]
   }
@@ -318,6 +328,7 @@
     sub.unshift(...customer)
     return sub.length
       ? {
+          key: 'console',
           label: I18nT('aside.console'),
           sub
         }
@@ -343,6 +354,7 @@
     sub.unshift(...customer)
     return sub.length
       ? {
+          key: 'site',
           label: I18nT(`common.label.site`),
           sub
         }
@@ -367,6 +379,7 @@
           .filter((a) => showItem.value?.[a.typeFlag] !== false)
         sub.unshift(...customer)
         return {
+          key: m,
           label: I18nT(`aside.${m}`),
           sub
         }
@@ -384,6 +397,7 @@
           .filter((a) => showItem.value?.[a.typeFlag] !== false)
         return {
           ...m,
+          key: `customer:${m.moduleType}`,
           sub
         }
       })
@@ -395,6 +409,77 @@
       (f): f is AsideGroup => !!f
     )
   })
+
+  /**
+   * 侧栏分组折叠状态：持久化到 localStorage，刷新后保留用户习惯。
+   * 使用 reactive Set，add/delete/has 均保持响应式。
+   */
+  const COLLAPSED_GROUPS_KEY = 'flyenv-aside-collapsed-groups'
+  const loadCollapsedGroups = (): string[] => {
+    try {
+      const raw = localStorage.getItem(COLLAPSED_GROUPS_KEY)
+      const parsed = raw ? JSON.parse(raw) : []
+      return Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === 'string') : []
+    } catch (error) {
+      console.error('[Aside] load collapsed groups failed', error)
+      return []
+    }
+  }
+  const collapsedGroups = reactive(new Set<string>(loadCollapsedGroups()))
+  const toggleGroup = (key: string) => {
+    if (collapsedGroups.has(key)) {
+      collapsedGroups.delete(key)
+    } else {
+      collapsedGroups.add(key)
+    }
+    try {
+      localStorage.setItem(COLLAPSED_GROUPS_KEY, JSON.stringify([...collapsedGroups]))
+    } catch (error) {
+      console.error('[Aside] save collapsed groups failed', error)
+    }
+  }
+
+  /**
+   * 模块搜索：只影响渲染用的 visibleModule，不改动 allModule，
+   * 避免搜索过滤后影响依赖 allModule 的路由自动跳转逻辑。
+   */
+  const searchKeyword = ref('')
+  const normalizedKeyword = computed(() => searchKeyword.value.trim().toLowerCase())
+  const labelOf = (item: AsideEntry): string => {
+    const label = (item as AppModuleItem).label
+    if (typeof label === 'function') return label() || ''
+    if (typeof label === 'string') return label
+    return String((item as any).typeFlag ?? '')
+  }
+  const visibleModule = computed<AsideGroup[]>(() => {
+    const kw = normalizedKeyword.value
+    return allModule.value
+      .map((group) => {
+        // 分组标题命中时保留整组，否则只保留标题/标识匹配的模块。
+        const sub =
+          !kw || group.label.toLowerCase().includes(kw)
+            ? group.sub
+            : group.sub.filter((item) =>
+                `${labelOf(item)} ${String((item as any).typeFlag ?? '')}`
+                  .toLowerCase()
+                  .includes(kw)
+              )
+        return { ...group, sub }
+      })
+      .filter((group) => group.sub.length > 0)
+  })
+  // 当前页面所在分组始终展开，避免把正在使用的模块折叠隐藏。
+  const currentGroupKey = computed(() => {
+    const current = appStore.currentPage
+    return allModule.value.find((group) =>
+      group.sub.some((item) => `/${(item as any).typeFlag}` === current)
+    )?.key
+  })
+  const isGroupCollapsed = (group: AsideGroup): boolean => {
+    if (normalizedKeyword.value) return false
+    if (group.key === currentGroupKey.value) return false
+    return collapsedGroups.has(group.key)
+  }
 
   const isRouteCurrent = computed(() => {
     const current = appStore.currentPage
