@@ -176,6 +176,12 @@
     },
     "effectsConfig": {
       "title": "Efek Gambar",
+      "edges": "Garis Tepi dan Sudut Bulat",
+      "border": "Aktifkan Garis Tepi",
+      "borderWidth": "Lebar Garis Tepi (px)",
+      "borderColor": "Warna Garis Tepi",
+      "roundedCorners": "Aktifkan Sudut Bulat",
+      "cornerRadius": "Radius Sudut (px)",
       "rotateFlip": "Putar dan Balik",
       "verticalFlip": "Balik Vertikal",
       "horizontalFlip": "Balik Horizontal",
