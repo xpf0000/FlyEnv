@@ -92,7 +92,7 @@ class Erlang extends Base {
             Object.assign(versions[i], {
               version: version,
               num,
-              enable: version !== null,
+              enable: !!version,
               error
             })
           })

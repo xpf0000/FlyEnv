@@ -89,7 +89,7 @@ class Maven extends Base {
             Object.assign(versions[i], {
               version: version,
               num,
-              enable: version !== null,
+              enable: !!version,
               error
             })
           })
