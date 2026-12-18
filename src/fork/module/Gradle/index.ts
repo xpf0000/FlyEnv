@@ -88,7 +88,7 @@ class Gradle extends Base {
             Object.assign(versions[i], {
               version: version,
               num,
-              enable: version !== null,
+              enable: !!version,
               error
             })
           })
