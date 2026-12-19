@@ -56,5 +56,8 @@
   "approvalAlways": "Selalu izinkan",
   "approvalAlwaysTip": "Alat ini akan diatur ke \"{policy}\" di MCP → Alat. Anda dapat mengubahnya di sana kapan saja.",
   "approvalAllowOnce": "Izinkan sekali",
-  "approvalCancel": "Batal"
+  "approvalCancel": "Batal",
+  "allowedBrowserOrigins": "Origin browser yang diizinkan",
+  "allowedBrowserOriginsTip": "Masukkan scheme, host, dan port aplikasi web, lalu tekan Enter. Setiap permintaan MCP memerlukan token Bearer.",
+  "invalidBrowserOrigin": "Masukkan origin HTTP atau HTTPS yang tepat, misalnya http://127.0.0.1:9931."
 }

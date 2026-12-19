@@ -176,6 +176,12 @@
     },
     "effectsConfig": {
       "title": "Efek Gambar",
+      "edges": "Bingkai dan Sudut Membulat",
+      "border": "Aktifkan Bingkai",
+      "borderWidth": "Lebar Bingkai (px)",
+      "borderColor": "Warna Bingkai",
+      "roundedCorners": "Aktifkan Sudut Membulat",
+      "cornerRadius": "Radius Sudut (px)",
       "rotateFlip": "Putar dan Balik",
       "verticalFlip": "Balik Vertikal",
       "horizontalFlip": "Balik Horizontal",

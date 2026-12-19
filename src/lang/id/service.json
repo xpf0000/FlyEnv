@@ -21,5 +21,15 @@
   "linuxSudoRequiresTerminal": "Mulai tugas ini secara manual dan berikan otorisasi di terminal; macOS/Linux tidak mendukung sudo otomatis di latar belakang.",
   "linuxFtpUnmanagedRoot": "Proses FTP root ini tidak dimulai oleh layanan yang dikelola FlyEnv. Hentikan dengan hak administrator sebelum memulai kembali.",
   "linuxFtpUsersRefreshFailed": "Perubahan akun FTP telah disimpan, tetapi layanan yang berjalan tidak dapat menerapkannya: {error}",
-  "pathSavedRefreshFailed": "Variabel lingkungan telah disimpan, tetapi daftar gagal disegarkan: {error}"
+  "pathSavedRefreshFailed": "Variabel lingkungan telah disimpan, tetapi daftar gagal disegarkan: {error}",
+  "sidebarSwitch": {
+    "loading": "Memuat data modul. Mohon tunggu.",
+    "busy": "Operasi layanan sedang berjalan. Mohon tunggu.",
+    "installVersion": "Tidak ada versi yang dapat dipakai. Buka tab Versi untuk mengunduh versi atau periksa versi yang terpasang.",
+    "addProject": "Tambahkan proyek dan aktifkan opsi layanannya untuk memakai sakelar ini.",
+    "addService": "Tambahkan layanan ke modul ini terlebih dahulu.",
+    "addTunnel": "Tambahkan tunnel Cloudflare terlebih dahulu.",
+    "addInstance": "Buat instance database terlebih dahulu.",
+    "installModule": "Buka modul ini lalu pasang terlebih dahulu."
+  }
 }

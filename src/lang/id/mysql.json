@@ -35,5 +35,8 @@
   "backupSaveDirSet": "Pengaturan lokasi penyimpanan",
   "saveDirError": "Lokasi penyimpanan tidak valid",
   "backupFail": "Gagal mencadangkan {database}, kesalahan: {error}",
-  "socket": "Jalur Socket koneksi lokal (default: /tmp/mysql.sock). Di Windows, ini adalah nama named pipe (default: MySQL)."
+  "socket": "Jalur Socket koneksi lokal (default: /tmp/mysql.sock). Di Windows, ini adalah nama named pipe (default: MySQL).",
+  "collation": "Collation",
+  "inputCollation": "Silakan pilih collation",
+  "collationDefault": "Bawaan server"
 }
