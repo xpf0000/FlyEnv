@@ -7932,6 +7932,14 @@ plist@^3.0.5, plist@^3.1.0:
     base64-js "^1.5.1"
     xmlbuilder "^15.1.1"
 
+plist@^5.0.1:
+  version "5.0.1"
+  resolved "https://registry.yarnpkg.com/plist/-/plist-5.0.1.tgz#ebd82c5afd942214e46667d447f31240435b2e09"
+  integrity sha512-glEmKqNrWpLJAf7VSUxAUTCQ1eh3R4lm6uOYyiSx/eLSlzh+X/Zw59cJCB5IXVTb7AAr3QKNHo1RF+ZK58MdtA==
+  dependencies:
+    "@xmldom/xmldom" "^0.9.10"
+    xmlbuilder "^15.1.1"
+
 pluralize@^3.1.0:
   version "3.1.0"
   resolved "https://registry.npmmirror.com/pluralize/-/pluralize-3.1.0.tgz#84213d0a12356069daa84060c559242633161368"
