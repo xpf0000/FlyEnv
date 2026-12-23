@@ -109,7 +109,7 @@
     "node-pty": "^1.2.0-beta.12",
     "node-rsa": "^1.1.1",
     "normalize.css": "^8.0.1",
-    "npm-check-updates": "^18.0.1",
+    "npm-check-updates": "^23.1.0",
     "original-fs": "^1.2.0",
     "pathe": "^2.0.3",
     "randexp": "^0.5.3",
