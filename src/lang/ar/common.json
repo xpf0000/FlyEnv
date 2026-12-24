@@ -70,9 +70,9 @@
     "lastSession": "الجلسة السابقة"
   },
   "mcp": {
-    "type": "Type",
+    "type": "النوع",
     "commandOrUrl": "الأمر / عنوان URL",
-    "scope": "Scope",
+    "scope": "النطاق",
     "addServer": "إضافة خادم"
   },
   "category": {
@@ -82,7 +82,7 @@
     "basicInfo": "معلومات أساسية",
     "configuration": "الإعدادات",
     "favorites": "المفضلة",
-    "plugins": "Plugins",
+    "plugins": "الإضافات",
     "backupUpdate": "النسخ الاحتياطي والتحديث"
   },
   "skills": {
@@ -163,14 +163,14 @@
     "hideConfirm": "سيؤدي إخفاء مجموعات بدء التشغيل إلى إيقاف كل خدمة موجودة في أي مجموعة. هل تريد المتابعة؟",
     "hideFailed": "ستظل مجموعات بدء التشغيل ظاهرة لتعذر إيقاف الخدمات التالية:",
     "hideBusy": "انتظر حتى تكتمل عملية مجموعة بدء التشغيل الحالية.",
-    "state":   {
+    "state": {
       "stopped": "متوقف",
       "running": "قيد التشغيل",
       "partial-running": "قيد التشغيل جزئيًا",
       "executing": "جارٍ التنفيذ",
       "invalid": "إعداد غير صالح"
     },
-    "outcome":   {
+    "outcome": {
       "started": "تم التشغيل",
       "stopped": "تم الإيقاف",
       "skipped": "تم التخطي",
