@@ -1,6 +1,6 @@
 <!-- CompressConfig.vue 压缩配置 -->
 <template>
-  <div class="border rounded-lg p-4 mt-4">
+  <div class="border dark:border-slate-700 rounded-lg p-4 mt-4">
     <h4 class="text-md font-medium mb-3 flex items-center gap-2">
       <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path
@@ -22,7 +22,11 @@
         class="flex-1"
       >
         <template #append>
-          <el-button :icon="FolderOpened" class="hover:bg-gray-100" @click.stop="chooseFile">
+          <el-button
+            :icon="FolderOpened"
+            class="hover:bg-gray-100 dark:hover:bg-slate-700"
+            @click.stop="chooseFile"
+          >
           </el-button>
         </template>
       </el-input>
@@ -47,7 +51,7 @@
     <div v-if="testResult?.original" class="w-full">
       <!-- 图片对比区域 -->
       <div
-        class="w-full grid grid-cols-2 overflow-hidden rounded-lg border border-gray-200 bg-gray-100"
+        class="w-full grid grid-cols-2 overflow-hidden rounded-lg border border-gray-200 dark:border-slate-700 bg-gray-100 dark:bg-slate-900"
       >
         <div class="flex flex-col items-center p-3 gap-3">
           <el-image
@@ -56,7 +60,9 @@
             class="w-full"
           >
             <template #error>
-              <div class="w-full h-full flex items-center justify-center bg-gray-200">
+              <div
+                class="w-full h-full flex items-center justify-center bg-gray-200 dark:bg-slate-800"
+              >
                 <svg
                   class="w-12 h-12 text-gray-400"
                   fill="none"
@@ -86,7 +92,9 @@
             class="w-full"
           >
             <template #error>
-              <div class="w-full h-full flex items-center justify-center bg-gray-200">
+              <div
+                class="w-full h-full flex items-center justify-center bg-gray-200 dark:bg-slate-800"
+              >
                 <svg
                   class="w-12 h-12 text-gray-400"
                   fill="none"
