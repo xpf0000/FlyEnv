@@ -117,7 +117,7 @@
           <span
             class="overflow-hidden truncate hover:text-yellow-500"
             @click.stop="copy(scope.row.apiToken)"
-            >{{ scope.row.apiToken }}</span
+            >{{ maskApiToken(scope.row.apiToken) }}</span
           >
         </template>
       </el-table-column>
@@ -222,6 +222,11 @@
     log,
     isLocked
   } = Setup()
+
+  const maskApiToken = (token: string) => {
+    if (!token) return ''
+    return token.length <= 4 ? '••••' : `••••••••${token.slice(-4)}`
+  }
 
   const action = (item: CloudflareTunnel, index: number, flag: string) => {
     switch (flag) {

@@ -15,6 +15,12 @@ import { spawn } from 'node:child_process'
 import { existsSync, openSync, closeSync } from 'node:fs'
 import { dirname, win32 } from 'node:path'
 import { isWindows } from '@shared/utils'
+import {
+  fetchAllCloudflareZones,
+  fetchCloudflareTunnelToken,
+  validateCloudflareTokenUpdate,
+  type CloudflareApiClient
+} from './tokenUpdate'
 
 export class CloudflareTunnel {
   id: string = ''
@@ -34,15 +40,19 @@ export class CloudflareTunnel {
 
   constructor() {}
 
+  private clientForToken(apiToken: string): CloudflareApiClient {
+    return axios.create({
+      baseURL: 'https://api.cloudflare.com/client/v4',
+      headers: {
+        Authorization: `Bearer ${apiToken}`,
+        'Content-Type': 'application/json'
+      }
+    }) as CloudflareApiClient
+  }
+
   client() {
     if (!this._client) {
-      this._client = axios.create({
-        baseURL: 'https://api.cloudflare.com/client/v4',
-        headers: {
-          Authorization: `Bearer ${this.apiToken}`,
-          'Content-Type': 'application/json'
-        }
-      })
+      this._client = this.clientForToken(this.apiToken) as AxiosInstance
     }
     return this._client
   }
@@ -51,56 +61,92 @@ export class CloudflareTunnel {
    * 获取所有的Zone
    */
   async fetchAllZone() {
-    console.log('正在获取您的域名列表...')
-    const zonesRes = await this.client().get('/zones')
-    const zones = zonesRes.data.result
-    console.log('fetchAllZone: ', zones)
-    return zones
+    return fetchAllCloudflareZones(this.client() as CloudflareApiClient)
   }
 
   /**
-   * 获取Tunnel. 查找Tunnel name为 FlyEnv-Tunnel-{md5(apiToken)} 的隧道
-   * 如果找到了 更新tunnelId和tunnelToken
-   * 未找到, 新建隧道
+   * Replace only the API token after proving that it can access the same
+   * account, every configured zone, and the existing tunnel. The stored
+   * tunnel identity and DNS rules are deliberately left untouched.
+   */
+  async updateApiToken(newApiToken: string) {
+    const token = newApiToken?.trim()
+    if (!token) {
+      throw new Error('Enter a new Cloudflare API token')
+    }
+    if (token === this.apiToken) {
+      throw new Error('The new Cloudflare API token is the same as the current token')
+    }
+    if (!this.accountId) {
+      throw new Error('The existing Cloudflare account ID is missing')
+    }
+
+    const identity = await validateCloudflareTokenUpdate({
+      client: this.clientForToken(token),
+      accountId: this.accountId,
+      tunnelId: this.tunnelId,
+      tunnelName: this.tunnelName,
+      dns: this.dns
+    })
+
+    // Commit only after every validation request has succeeded. If any check
+    // above fails, this instance and the persisted item keep the old token.
+    this.apiToken = token
+    this.tunnelId = identity.tunnelId
+    this.tunnelName = identity.tunnelName
+    this.tunnelToken = identity.tunnelToken
+    this._client = undefined as unknown as AxiosInstance
+    return identity
+  }
+
+  /**
+   * Resolve the existing tunnel by its stored identity. The token-derived
+   * name is only a first-creation fallback; rotating the API token must never
+   * create or switch to a different tunnel.
    */
   async fetchTunnel() {
-    const cfClient = this.client()
-    // 取 API Token 的 MD5 前 12 位作为标识，保证同一 Token 下名称固定且不泄露明文
-    const tokenHash = crypto.createHash('md5').update(this.apiToken).digest('hex').substring(0, 12)
-    const tunnelName = `FlyEnv-Tunnel-${tokenHash}`
-    this.tunnelName = tunnelName
-    console.log(`正在查找或创建隧道: ${tunnelName}`)
+    const cfClient = this.client() as CloudflareApiClient
 
-    // 1. 查询是否存在同名隧道
+    if (this.tunnelId) {
+      const identity = await validateCloudflareTokenUpdate({
+        client: cfClient,
+        accountId: this.accountId,
+        tunnelId: this.tunnelId,
+        tunnelName: this.tunnelName,
+        dns: []
+      })
+      this.tunnelId = identity.tunnelId
+      this.tunnelName = identity.tunnelName
+      this.tunnelToken = identity.tunnelToken
+      return
+    }
+
+    const tokenHash = crypto.createHash('md5').update(this.apiToken).digest('hex').substring(0, 12)
+    const tunnelName = this.tunnelName || `FlyEnv-Tunnel-${tokenHash}`
+    this.tunnelName = tunnelName
+
     const searchRes = await cfClient.get(`/accounts/${this.accountId}/cfd_tunnel`, {
       params: { name: tunnelName, is_deleted: false }
     })
-
-    const existingTunnel = searchRes.data.result?.[0]
+    const existingTunnel = searchRes.data.result?.find(
+      (tunnel: any) => tunnel.name === tunnelName && !tunnel.deleted_at
+    )
 
     if (existingTunnel) {
-      console.log(`✅ 找到现有隧道 ID: ${existingTunnel.id}`)
       this.tunnelId = existingTunnel.id
-
-      // 获取现有隧道的 Token (GET /cfd_tunnel 接口本身不返回 token)
-      const tokenRes = await cfClient.get(
-        `/accounts/${this.accountId}/cfd_tunnel/${this.tunnelId}/token`
-      )
-      this.tunnelToken = tokenRes.data.result
-    } else {
-      console.log(`未找到现有隧道，正在新建...`)
-      // 2. 不存在则创建
-      const tunnelSecret = crypto.randomBytes(32).toString('base64')
-      const createRes = await cfClient.post(`/accounts/${this.accountId}/cfd_tunnel`, {
-        name: tunnelName,
-        tunnel_secret: tunnelSecret,
-        config_src: 'cloudflare' // 必须是远程配置模式
-      })
-
-      this.tunnelId = createRes.data.result.id
-      this.tunnelToken = createRes.data.result.token
-      console.log(`✅ 新建隧道成功 ID: ${this.tunnelId}`)
+      this.tunnelToken = await fetchCloudflareTunnelToken(cfClient, this.accountId, this.tunnelId)
+      return
     }
+
+    const tunnelSecret = crypto.randomBytes(32).toString('base64')
+    const createRes = await cfClient.post(`/accounts/${this.accountId}/cfd_tunnel`, {
+      name: tunnelName,
+      tunnel_secret: tunnelSecret,
+      config_src: 'cloudflare'
+    })
+
+    this.tunnelId = createRes.data.result.id
+    this.tunnelToken = createRes.data.result.token
   }
 
   /**

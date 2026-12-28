@@ -101,6 +101,10 @@ FlyEnv supports a broad local stack, including:
 
 **[Browse all supported features](https://flyenv.com/features)**
 
+### Cloudflare Tunnel API token updates
+
+If a Cloudflare API token expires or has to be replaced, open the tunnel's **Edit** dialog and enter the new token under **Update API Token**. FlyEnv validates the replacement against the same Cloudflare account, every configured zone, and the existing tunnel before saving it. A successful update preserves the tunnel identity and all configured websites and subdomains, so they do not need to be deleted and recreated. If validation fails, the previous token and configuration remain unchanged.
+
 ## Download & Installation
 
 Choose the package for your operating system below. The links download the installer or package directly, without requiring you to find the right file on the GitHub Releases page.

@@ -38,6 +38,22 @@ class CloudflareTunnelBase extends Base {
     })
   }
 
+  updateApiToken(item: CloudflareTunnel, newApiToken: string) {
+    return new ForkPromise(async (resolve, reject) => {
+      try {
+        const model = new CloudflareTunnel()
+        Object.assign(model, item)
+        const identity = await model.updateApiToken(newApiToken)
+        resolve({
+          ...JSON.parse(JSON.stringify(model)),
+          expiresOn: identity.expiresOn
+        })
+      } catch (e) {
+        reject(e)
+      }
+    })
+  }
+
   start(item: CloudflareTunnel) {
     return new ForkPromise(async (resolve, reject) => {
       try {
