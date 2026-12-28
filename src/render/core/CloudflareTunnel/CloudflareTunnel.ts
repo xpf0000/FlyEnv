@@ -8,6 +8,7 @@ import { beginServiceStatusPending, noteServiceStatusRevision } from '@/util/mcp
 
 // 请求属于跨页面存活的实例；WeakMap 避免 Promise 被 JSON 序列化并发送到 fork/持久化。
 const operations = new WeakMap<object, { command: string; promise: Promise<boolean> }>()
+const tokenUpdateOperations = new WeakMap<object, Promise<boolean>>()
 
 export class CloudflareTunnel {
   id: string = ''
@@ -54,6 +55,38 @@ export class CloudflareTunnel {
       }
       throw new Error(res?.msg ?? I18nT('base.fail'))
     })
+  }
+
+  updateApiToken(newApiToken: string): Promise<boolean> {
+    const current = tokenUpdateOperations.get(this)
+    if (current) return current
+
+    const token = newApiToken.trim()
+    const snapshot = JSON.parse(JSON.stringify(this))
+    const promise = forkTerminalRequest(
+      'app-fork:cloudflare-tunnel',
+      ['updateApiToken', snapshot, token],
+      I18nT('setup.windowsPrivilege.timeout')
+    )
+      .then((res: any) => {
+        if (res?.code !== 0 || !res?.data?.tunnelId || !res?.data?.tunnelToken) {
+          throw new Error(res?.msg ?? I18nT('base.fail'))
+        }
+        // The fork validates first. Commit the replacement only on success so
+        // a rejected token cannot disturb the saved tunnel or its websites.
+        this.apiToken = token
+        this.tunnelId = res.data.tunnelId
+        this.tunnelName = res.data.tunnelName || this.tunnelName
+        this.tunnelToken = res.data.tunnelToken
+        CloudflareTunnelStore.save()
+        return true
+      })
+      .finally(() => {
+        tokenUpdateOperations.delete(this)
+      })
+
+    tokenUpdateOperations.set(this, promise)
+    return promise
   }
 
   /** 单例实例拥有完整请求生命周期；重复点击共享结果，冲突命令不发送第二份 IPC。 */
@@ -108,8 +141,9 @@ export class CloudflareTunnel {
     this.pid = `${pid}`
     // 只在成功终态提交新身份；保存函数沿用既有模块 Storage 机制。
     if (data?.tunnelId) this.tunnelId = data.tunnelId
+    if (data?.tunnelName) this.tunnelName = data.tunnelName
     if (data?.tunnelToken) this.tunnelToken = data.tunnelToken
-    if (data?.tunnelId || data?.tunnelToken) CloudflareTunnelStore.save()
+    if (data?.tunnelId || data?.tunnelName || data?.tunnelToken) CloudflareTunnelStore.save()
     this.run = true
   }
 

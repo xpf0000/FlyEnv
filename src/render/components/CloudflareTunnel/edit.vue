@@ -8,14 +8,27 @@
   >
     <el-scrollbar class="px-2">
       <el-form ref="formRef" :model="form" label-position="top" class="pt-2" @submit.prevent>
-        <el-form-item prop="apiToken" label="Cloudflare ApiToken" required :show-message="false">
-          <el-input v-model="form.apiToken" readonly disabled> </el-input>
+        <el-form-item
+          prop="apiToken"
+          :label="I18nT('host.CloudflareTunnel.UpdateApiToken')"
+          :show-message="false"
+        >
+          <el-input
+            v-model="form.apiToken"
+            type="password"
+            show-password
+            autocomplete="off"
+            :placeholder="I18nT('host.CloudflareTunnel.UpdateApiTokenPlaceholder')"
+          ></el-input>
+          <div class="mt-2 text-xs leading-5 text-gray-500">
+            {{ I18nT('host.CloudflareTunnel.UpdateApiTokenTips') }}
+          </div>
         </el-form-item>
 
         <el-form-item label="Cloudflared" required :error="cloudflaredError">
           <el-select v-model="form.cloudflaredBin" filterable>
-            <template v-for="(item, _index) in cloudflared" :key="_index">
-              <el-option :label="item.bin" :value="item.bin"></el-option>
+            <template v-for="(option, _index) in cloudflared" :key="_index">
+              <el-option :label="option.bin" :value="option.bin"></el-option>
             </template>
           </el-select>
         </el-form-item>
@@ -23,10 +36,14 @@
     </el-scrollbar>
     <template #footer>
       <div class="dialog-footer">
-        <el-button @click.stop="onCancel">{{ I18nT('base.cancel') }}</el-button>
-        <el-button :disabled="!saveEnable" type="primary" @click.stop="doSubmit">{{
-          I18nT('base.confirm')
-        }}</el-button>
+        <el-button :disabled="saving" @click.stop="onCancel">{{ I18nT('base.cancel') }}</el-button>
+        <el-button
+          :disabled="!saveEnable"
+          :loading="saving"
+          type="primary"
+          @click.stop="doSubmit"
+          >{{ I18nT('base.confirm') }}</el-button
+        >
       </div>
     </template>
   </el-dialog>
@@ -39,6 +56,7 @@
   import { CloudflareTunnel } from '@/core/CloudflareTunnel/CloudflareTunnel'
   import CloudflareTunnelStore from '@/core/CloudflareTunnel/CloudflareTunnelStore'
   import { BrewStore } from '@/store/brew'
+  import { MessageError, MessageSuccess } from '@/util/Element'
 
   const props = defineProps<{
     item: CloudflareTunnel
@@ -49,16 +67,12 @@
   const { show, onClosed, onSubmit, closedFn } = AsyncComponentSetup()
 
   const formRef = ref()
+  const saving = ref(false)
 
   const form = ref<Record<string, string>>({
     apiToken: '',
-    cloudflaredBin: ''
+    cloudflaredBin: props.item.cloudflaredBin ?? ''
   })
-
-  const edit: any = props.item
-  for (const key in form.value) {
-    form.value[key] = edit?.[key] ?? ''
-  }
 
   const cloudflared = computed(() => {
     return brewStore.module('cloudflared').installed
@@ -72,12 +86,12 @@
     return ''
   })
 
-  if (cloudflared.value.length) {
+  if (!form.value.cloudflaredBin && cloudflared.value.length) {
     form.value.cloudflaredBin = cloudflared.value[0].bin
   }
 
   const saveEnable = computed(() => {
-    return !!form.value.cloudflaredBin
+    return !!form.value.cloudflaredBin && !saving.value
   })
 
   const onCancel = () => {
@@ -86,11 +100,25 @@
 
   const doSubmit = async () => {
     const find = CloudflareTunnelStore.items.find((i) => i.id === props.item.id)
-    if (find) {
-      Object.assign(find, form.value)
+    if (!find || saving.value) return
+
+    saving.value = true
+    try {
+      const newApiToken = form.value.apiToken.trim()
+      if (newApiToken) {
+        await find.updateApiToken(newApiToken)
+      }
+      find.cloudflaredBin = form.value.cloudflaredBin
       CloudflareTunnelStore.save()
+      if (newApiToken) {
+        MessageSuccess(I18nT('host.CloudflareTunnel.UpdateApiTokenSuccess'))
+      }
+      onCancel()
+    } catch (error: any) {
+      MessageError(error?.message || I18nT('base.fail'))
+    } finally {
+      saving.value = false
     }
-    onCancel()
   }
 
   defineExpose({

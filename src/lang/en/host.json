@@ -80,7 +80,11 @@
     "CloudflaredNoFoundTips": "Cloudflared not found. Please install it.",
     "TunnelInitFailTips": "Tunnel creation failed: {error}. Please check if the ApiToken is correct and ensure you have Cloudflare Tunnel edit permissions.",
     "TunnelRule": "Tunnel Rule",
-    "licenseTips": "Without obtaining a license, You can only create one tunnel and one set of host records."
+    "licenseTips": "Without obtaining a license, You can only create one tunnel and one set of host records.",
+    "UpdateApiToken": "Update API Token",
+    "UpdateApiTokenPlaceholder": "Enter a new API token to replace the current one",
+    "UpdateApiTokenTips": "Leave this empty to keep the current token. A replacement is validated against the same account, zones, and tunnel before saving, so existing websites and subdomains are preserved.",
+    "UpdateApiTokenSuccess": "Cloudflare API token updated. Existing websites and subdomains were preserved."
   },
   "ifIsService": "Is Service",
   "runSetting": "Run Settings",
