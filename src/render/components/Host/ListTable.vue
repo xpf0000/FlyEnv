@@ -5,8 +5,11 @@
         v-loading="loading"
         :data="hosts"
         row-key="id"
-        default-expand-all
+        :expand-row-keys="displayExpandedKeys"
+        :span-method="spanMethod"
         :row-class-name="tableRowClassName"
+        :row-style="tableRowStyle"
+        @expand-change="onExpandChange"
       >
         <el-table-column :label="I18nT('common.label.site')">
           <template #header>
@@ -22,19 +25,48 @@
             </div>
           </template>
           <template #default="scope">
+            <div v-if="scope.row.rowType === 'group'" class="site-group-row-label">
+              <span
+                class="site-group-color-dot"
+                :style="{ backgroundColor: scope.row.color }"
+              ></span>
+              <span class="site-group-name">{{ scope.row.name }}</span>
+              <span class="site-group-count">
+                {{ I18nT('host.siteGroups.siteCount', { count: scope.row.siteCount }) }}
+              </span>
+              <span class="flex-1"></span>
+              <el-button link @click.stop="openGroupEditor(scope.row.groupId)">
+                {{ I18nT('host.siteGroups.rename') }}
+              </el-button>
+              <button
+                type="button"
+                class="site-group-color-button"
+                :style="{ backgroundColor: scope.row.color }"
+                :aria-label="I18nT('host.siteGroups.color')"
+                @click.stop="openGroupEditor(scope.row.groupId)"
+              ></button>
+            </div>
             <div
+              v-else
               class="host-list-table-cell-id"
               style="display: none"
               :data-host-id="scope.row.id"
             ></div>
-            <template v-if="!scope?.row?.deling && quickEdit?.id && scope.row.id === quickEdit?.id">
+            <template
+              v-if="
+                scope.row.rowType === 'site' &&
+                !scope?.row?.deling &&
+                quickEdit?.id &&
+                scope.row.id === quickEdit?.id
+              "
+            >
               <el-input
                 v-model.trim="quickEdit.name"
                 :class="{ error: quickEditNameError }"
                 @change="docClick(undefined)"
               ></el-input>
             </template>
-            <template v-else>
+            <template v-else-if="scope.row.rowType === 'site'">
               <QrcodePopper :url="siteName(scope.row)">
                 <div class="link" @click.stop="openSite(scope.row)">
                   <yb-icon
@@ -116,7 +148,36 @@
         </el-table-column>
         <el-table-column align="center" :label="I18nT('common.label.action')" width="100px">
           <template #default="scope">
-            <template v-if="scope?.row?.deling || scope.row.id !== quickEdit?.id">
+            <template v-if="scope.row.rowType === 'group'">
+              <el-popover
+                effect="dark"
+                popper-class="host-list-poper"
+                placement="left-start"
+                width="auto"
+                :show-arrow="false"
+              >
+                <ul v-poper-fix class="host-list-menu">
+                  <li @click.stop="openGroupEditor(scope.row.groupId)">
+                    <yb-icon :svg="import('@/svg/edit.svg?raw')" width="13" height="13" />
+                    <span class="ml-3">{{ I18nT('host.siteGroups.editSites') }}</span>
+                  </li>
+                  <li @click.stop="openGroupEditor(scope.row.groupId)">
+                    <yb-icon :svg="import('@/svg/edit.svg?raw')" width="13" height="13" />
+                    <span class="ml-3">{{ I18nT('host.siteGroups.rename') }}</span>
+                  </li>
+                  <li @click.stop="deleteGroup(scope.row)">
+                    <yb-icon :svg="import('@/svg/trash.svg?raw')" width="13" height="13" />
+                    <span class="ml-3">{{ I18nT('host.siteGroups.delete') }}</span>
+                  </li>
+                </ul>
+                <template #reference>
+                  <div class="right">
+                    <yb-icon :svg="import('@/svg/more1.svg?raw')" width="22" height="22" />
+                  </div>
+                </template>
+              </el-popover>
+            </template>
+            <template v-else-if="scope?.row?.deling || scope.row.id !== quickEdit?.id">
               <template v-if="!scope?.row?.deling">
                 <el-popover
                   effect="dark"
@@ -182,6 +243,29 @@
                       <yb-icon :svg="import('@/svg/log.svg?raw')" width="13" height="13" />
                       <span class="ml-3">{{ I18nT('cron.title') }}</span>
                     </li>
+                    <li v-if="scope.row.groupId" @click.stop="removeSiteFromGroup(scope.row.id)">
+                      <yb-icon :svg="import('@/svg/trash.svg?raw')" width="13" height="13" />
+                      <span class="ml-3">{{ I18nT('host.siteGroups.removeFromGroup') }}</span>
+                    </li>
+                    <template v-else>
+                      <li
+                        v-for="group in SiteGroups.groups"
+                        :key="group.id"
+                        @click.stop="addSiteToGroup(group.id, scope.row.id)"
+                      >
+                        <span
+                          class="site-group-menu-dot"
+                          :style="{ backgroundColor: group.color }"
+                        ></span>
+                        <span class="ml-3">
+                          {{ I18nT('host.siteGroups.addToGroup') }}: {{ group.name }}
+                        </span>
+                      </li>
+                      <li @click.stop="openGroupEditor(undefined, [scope.row.id])">
+                        <yb-icon :svg="import('@/svg/edit.svg?raw')" width="13" height="13" />
+                        <span class="ml-3">{{ I18nT('host.siteGroups.create') }}</span>
+                      </li>
+                    </template>
                     <li @click.stop="action(scope.row, scope.$index, 'del')">
                       <yb-icon :svg="import('@/svg/trash.svg?raw')" width="13" height="13" />
                       <span class="ml-3">{{ I18nT('common.action.delete') }}</span>
@@ -208,11 +292,16 @@
         </el-table-column>
       </el-table>
     </el-card>
+    <SiteGroupEditor
+      v-model="siteGroupEditorShow"
+      :group-id="siteGroupEditorId"
+      :preselected-site-ids="siteGroupPreselectedIds"
+    />
   </div>
 </template>
 
 <script lang="ts" setup>
-  import { ref, computed, onMounted, nextTick, onBeforeUnmount, type Ref } from 'vue'
+  import { ref, computed, onMounted, nextTick, onBeforeUnmount, watch, type Ref } from 'vue'
   import { handleHost } from '@/util/Host'
   import { AppStore } from '@/store/app'
   import { BrewStore } from '@/store/brew'
@@ -225,6 +314,9 @@
   import { HostStore } from '@/components/Host/store'
   import { shell } from '@/util/NodeFn'
   import Router from '@/router/index'
+  import SiteGroupEditor from './SiteGroupEditor.vue'
+  import { buildSiteGroupRows, collectExpandableRowKeys, type SiteGroupRow } from './SiteGroupLogic'
+  import { SiteGroups } from './SiteGroupStore'
 
   const hostList = ref()
   const loading = ref(false)
@@ -232,6 +324,11 @@
   const brewStore = BrewStore()
   const task_index = ref(0)
   const search = ref('')
+  const siteGroupEditorShow = ref(false)
+  const siteGroupEditorId = ref<string | undefined>(undefined)
+  const siteGroupPreselectedIds = ref<number[]>([])
+  const expandedKeys = ref<Array<string | number>>([])
+  const knownExpandableKeys = new Set<string | number>()
 
   const apacheEnable = computed(() => {
     return (
@@ -297,62 +394,75 @@
     })
   })
 
-  const hosts = computed(() => {
+  const hosts = computed<Array<SiteGroupRow<any>>>(() => {
     if (appStore.hosts.length === 0 || HostStore.index === 0) {
       return []
     }
-    let hosts: Array<any> = JSON.parse(JSON.stringify(HostStore.tabList('php')))
-    if (search.value) {
-      hosts = hosts.filter((h) => {
-        const name = h?.name ?? ''
-        const mark = h?.mark ?? ''
-        return name.includes(search.value) || `${mark}`.includes(search.value)
-      })
-    }
-    const allHost = hosts
-      .map((h) => {
-        return {
-          id: h.id,
-          name: h.name
-        }
-      })
-      .sort((a, b) => {
-        return b.name.length - a.name.length
-      })
-    const arr: Array<any> = []
-    const findChild = (item: any) => {
-      if (!item.name) {
-        return
-      }
-      const sub = hosts.filter((h) => {
-        if (!h.name || h?.pid) {
-          return false
-        }
-        const name: any = h.name.split('.')
-        let has = false
-        while (!has && name.length > 0) {
-          name.shift()
-          const str = name.join('.').trim()
-          has = item.name.trim() === str
-        }
-        return has
-      })
-      sub.forEach((s) => {
-        s.pid = item.id
-      })
-      item.children = sub
-    }
-    allHost.forEach((a) => {
-      const item = hosts.find((h) => h.id === a.id)
-      findChild(item)
-    })
-    hosts.forEach((h) => {
-      if (!h.pid) {
-        arr.push(h)
-      }
-    })
-    return arr
+    const list: Array<any> = JSON.parse(JSON.stringify(HostStore.tabList('php')))
+    return buildSiteGroupRows(list, SiteGroups.groups, search.value)
   })
+
+  const displayExpandedKeys = computed(() => {
+    if (!search.value.trim()) return expandedKeys.value
+    const groupKeys = hosts.value.filter((row) => row.rowType === 'group').map((row) => row.id)
+    return [...new Set([...expandedKeys.value, ...groupKeys])]
+  })
+
+  watch(
+    hosts,
+    (rows) => {
+      const keys = collectExpandableRowKeys(rows)
+      const next = [...expandedKeys.value]
+      keys.forEach((key) => {
+        if (knownExpandableKeys.has(key)) return
+        knownExpandableKeys.add(key)
+        const row = rows.find((item) => item.id === key)
+        if (row?.rowType === 'group' && row.collapsed) return
+        if (!next.includes(key)) next.push(key)
+      })
+      expandedKeys.value = next
+    },
+    { immediate: true }
+  )
+
+  const onExpandChange = (row: SiteGroupRow<any>, expandedRows: Array<SiteGroupRow<any>>) => {
+    expandedKeys.value = expandedRows.map((item) => item.id)
+    if (row.rowType === 'group' && !search.value.trim()) {
+      const expanded = expandedRows.some((item) => item.id === row.id)
+      SiteGroups.setCollapsed(row.groupId, !expanded).then()
+    }
+  }
+
+  const spanMethod = ({ row, columnIndex }: { row: SiteGroupRow<any>; columnIndex: number }) => {
+    if (row.rowType !== 'group') return [1, 1]
+    if (columnIndex === 0) return [1, 3]
+    if (columnIndex === 1 || columnIndex === 2) return [0, 0]
+    return [1, 1]
+  }
+
+  const openGroupEditor = (groupId?: string, preselectedSiteIds: number[] = []) => {
+    siteGroupEditorId.value = groupId
+    siteGroupPreselectedIds.value = preselectedSiteIds
+    siteGroupEditorShow.value = true
+  }
+
+  const deleteGroup = (row: SiteGroupRow<any>) => {
+    if (row.rowType !== 'group') return
+    Base._Confirm(I18nT('host.siteGroups.deleteConfirm', { name: row.name }), undefined, {
+      customClass: 'confirm-del',
+      type: 'warning'
+    })
+      .then(() => SiteGroups.remove(row.groupId))
+      .catch(() => {})
+  }
+
+  const addSiteToGroup = (groupId: string, siteId: number) => {
+    SiteGroups.addSiteToGroup(groupId, siteId).then()
+  }
+
+  const removeSiteFromGroup = (siteId: number) => {
+    SiteGroups.removeSite(siteId).then()
+  }
 
   const writeHosts = computed(() => {
     return appStore.config.setup.hosts.write
@@ -366,7 +476,10 @@
     return writeHosts.value && (apacheRunning || nginxRunning || caddyRunning || frankenphpRunning)
   })
 
-  const tableRowClassName = ({ row }: { row: AppHost }) => {
+  const tableRowClassName = ({ row }: { row: any }) => {
+    if (row?.rowType === 'group') {
+      return 'site-group-row'
+    }
     if (row?.isSorting) {
       return 'is-sorting'
     }
@@ -374,6 +487,14 @@
       return 'is-top'
     }
     return ''
+  }
+
+  const tableRowStyle = ({ row }: { row: any }) => {
+    if (row?.rowType !== 'group') return {}
+    return {
+      backgroundColor: `${row.color}14`,
+      '--site-group-color': row.color
+    } as any
   }
 
   const versionText = (v?: number) => {
@@ -549,9 +670,10 @@
     }
     console.log('tr: ', node)
     const idDom: HTMLElement = node.querySelector('.host-list-table-cell-id') as any
-    const id = idDom.getAttribute('data-host-id') ?? ''
+    const id = idDom?.getAttribute('data-host-id') ?? ''
     console.log('id: ', id)
     const host = appStore.hosts.find((h) => `${h.id}` === `${id}`)
+    if (!host) return
     console.log('host: ', host)
     quickEdit.value = JSON.parse(JSON.stringify(host))
     quickEditTr.value = node as any
@@ -578,7 +700,24 @@
     }
   }
 
+  let hadHosts = false
+  watch(
+    () => appStore.hosts.map((host) => host.id).join(','),
+    () => {
+      if (appStore.hosts.length > 0) hadHosts = true
+      if (hadHosts) {
+        SiteGroups.pruneMissing(appStore.hosts.map((host) => host.id)).then()
+      }
+    }
+  )
+
   onMounted(() => {
+    SiteGroups.load().then(() => {
+      if (appStore.hosts.length > 0) {
+        hadHosts = true
+        SiteGroups.pruneMissing(appStore.hosts.map((host) => host.id)).then()
+      }
+    })
     document.addEventListener('click', docClick)
     nextTick().then(() => {
       const list: HTMLElement = hostList.value as any
@@ -594,3 +733,51 @@
     tbody?.removeEventListener('dblclick', tbodyDblClick)
   })
 </script>
+<style scoped>
+  .site-group-row-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 32px;
+  }
+
+  .site-group-color-dot,
+  .site-group-menu-dot {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    flex: 0 0 auto;
+    border-radius: 9999px;
+  }
+
+  .site-group-name {
+    font-weight: 700;
+  }
+
+  .site-group-count {
+    color: var(--el-text-color-secondary);
+    font-size: 13px;
+  }
+
+  .site-group-color-button {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 auto;
+    border: 2px solid var(--el-bg-color);
+    border-radius: 9999px;
+    box-shadow: 0 0 0 1px var(--el-border-color);
+    cursor: pointer;
+  }
+
+  :deep(.site-group-row > td) {
+    font-weight: 600;
+  }
+
+  :deep(.site-group-row > td:first-child) {
+    box-shadow: inset 4px 0 0 var(--site-group-color);
+  }
+
+  :global([dir='rtl']) :deep(.site-group-row > td:first-child) {
+    box-shadow: inset -4px 0 0 var(--site-group-color);
+  }
+</style>

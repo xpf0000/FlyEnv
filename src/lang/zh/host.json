@@ -91,5 +91,24 @@
   "tomcatContexts": "应用映射",
   "tomcatContextPath": "Context 路径",
   "tomcatDocBase": "应用路径（docBase）",
-  "tomcatRewrite": "Tomcat 重写规则"
+  "tomcatRewrite": "Tomcat 重写规则",
+  "siteGroups": {
+    "button": "分组",
+    "create": "创建站点分组",
+    "edit": "编辑站点分组",
+    "color": "颜色",
+    "sites": "站点",
+    "siteCount": "{count} 个站点",
+    "namePlaceholder": "例如客户或项目名称",
+    "nameRequired": "请输入分组名称。",
+    "nameExists": "已存在同名的站点分组。",
+    "noSites": "未找到站点",
+    "moveHint": "一个站点只能属于一个分组。选择已在其他分组中的站点会将其移动到此分组。从分组中移除站点不会删除该站点。",
+    "rename": "重命名",
+    "editSites": "编辑站点",
+    "delete": "删除分组",
+    "deleteConfirm": "删除分组 {name}？其中的站点不会被删除。",
+    "removeFromGroup": "从分组中移除",
+    "addToGroup": "添加到分组"
+  }
 }
