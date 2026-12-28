@@ -72,6 +72,9 @@
           </template>
         </el-dropdown>
       </el-button-group>
+      <el-button v-if="HostStore.tab === 'php'" @click="siteGroupEditorShow = true">
+        {{ I18nT('host.siteGroups.button') }}
+      </el-button>
       <el-button @click="openHosts">{{ I18nT('base.openHosts') }}</el-button>
       <el-popover :show-after="600" placement="bottom" trigger="hover" width="auto">
         <template #reference>
@@ -102,13 +105,15 @@
       </template>
     </ul>
     <List v-show="HostStore.tab === 'php'"></List>
+    <SiteGroupEditor v-model="siteGroupEditorShow" />
     <ListTomcat v-show="HostStore.tab === 'tomcat'"></ListTomcat>
   </div>
 </template>
 
 <script lang="ts" setup>
-  import { reactive, computed, onMounted } from 'vue'
+  import { reactive, computed, onMounted, ref } from 'vue'
   import List from './ListTable.vue'
+  import SiteGroupEditor from './SiteGroupEditor.vue'
   import hostsSettings from './HostsSettingsController'
   import { AppStore } from '@/store/app'
   import { I18nT } from '@lang/index'
@@ -126,6 +131,7 @@
   import { splitHostAliases } from '@shared/siteRuntime'
 
   const appStore = AppStore()
+  const siteGroupEditorShow = ref(false)
   const setupStore = SetupStore()
 
   const isLock = computed(() => {

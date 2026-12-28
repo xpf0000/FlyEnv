@@ -91,5 +91,24 @@
   ,"tomcatContexts": "Application mappings"
   ,"tomcatContextPath": "Context path"
   ,"tomcatDocBase": "Application path (docBase)"
-  ,"tomcatRewrite": "Tomcat rewrite"
+  ,"tomcatRewrite": "Tomcat rewrite",
+    "siteGroups": {
+      "button": "Group",
+      "create": "Create site group",
+      "edit": "Edit site group",
+      "color": "Color",
+      "sites": "Sites",
+      "siteCount": "{count} sites",
+      "namePlaceholder": "For example, a client or project name",
+      "nameRequired": "Enter a group name.",
+      "nameExists": "A site group with this name already exists.",
+      "noSites": "No sites found",
+      "moveHint": "A site can belong to one group. Selecting a site that is already grouped moves it to this group. Removing a site from a group does not delete the site.",
+      "rename": "Rename",
+      "editSites": "Edit sites",
+      "delete": "Delete group",
+      "deleteConfirm": "Delete the group {name}? Its sites will not be deleted.",
+      "removeFromGroup": "Remove from group",
+      "addToGroup": "Add to group"
+    }
 }

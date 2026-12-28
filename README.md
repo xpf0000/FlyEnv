@@ -34,6 +34,7 @@ Your local project is more than one language runtime. It also needs databases, s
 - **Native by default.** Run managed services directly on Windows, macOS, or Linux; use Docker when container reproducibility or production parity is what you need.
 - **One project, one working environment.** Switch runtime versions by project and use local domains, HTTPS, and reverse proxies.
 - **Start the whole stack together.** Save project and service dependencies in reusable Startup Groups.
+- **Keep many sites organized.** Put related local sites into named, color-coded groups in the Sites list, then expand or collapse each client or project group as needed.
 - **Extend only when needed.** Add specialized tools from the Plugin Market instead of installing everything up front.
 - **Let AI agents work with your environment.** FlyEnv's MCP Server exposes selected local-development operations, while AI Memory can preserve reusable project knowledge across sessions.
 
