@@ -13,7 +13,10 @@ timeout_ms = 3000
 [blocking]
 enabled = true
 refresh_hours = 24
-lists = ["https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/hosts/pro.txt"]
+lists = [
+  "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/pro-onlydomains.txt",
+  "https://netapi.com/api2/netapi-compromised-domains-short.txt"
+]
 
 [cache]
 max_entries = 100000
