@@ -15,6 +15,7 @@ import type { AppHost } from '@shared/app'
 import Helper from '../../Helper'
 import { appDebugLog, isWindows } from '@shared/utils'
 import { isAppHelperError } from '@shared/WindowsHelperState'
+import { buildSiteCertExtension, buildSiteCertSignCommand } from './siteCert'
 
 // Mutex tail for certificate issuance — see makeAutoSSL. (#700)
 let sslQueue: Promise<unknown> = Promise.resolve()
@@ -99,17 +100,7 @@ authorityKeyIdentifier = keyid:always,issuer`
           await remove(hostCADir)
         }
         await mkdirp(hostCADir)
-        let ext = `authorityKeyIdentifier=keyid,issuer
-basicConstraints=CA:FALSE
-keyUsage=digitalSignature, nonRepudiation, keyEncipherment, dataEncipherment
-subjectAltName=@alt_names
-
-[alt_names]${EOL}`
-        alias.forEach((item, index) => {
-          ext += `DNS.${index + 1} = ${item}${EOL}`
-        })
-        ext += `IP.1 = 127.0.0.1${EOL}`
-        await writeFile(join(hostCADir, `${hostCAName}.ext`), ext)
+        await writeFile(join(hostCADir, `${hostCAName}.ext`), buildSiteCertExtension(alias, EOL))
 
         // Call openssl by full path with an explicit cwd instead of mutating
         // the whole fork process working dir via process.chdir (which has a
@@ -122,7 +113,15 @@ subjectAltName=@alt_names
 
         const caCRT = join(hostCADir, `${hostCAName}.crt`)
         const caEXT = join(hostCADir, `${hostCAName}.ext`)
-        command = `"${openssl}" x509 -req -in "${caCSR}" -out "${caCRT}" -extfile "${caEXT}" -CA "${rootCA}.crt" -CAkey "${rootCA}.key" -CAcreateserial -CAserial "${rootCA}.srl" -sha256 -days 3650`
+        command = buildSiteCertSignCommand({
+          openssl: `"${openssl}"`,
+          csr: `"${caCSR}"`,
+          crt: `"${caCRT}"`,
+          ext: `"${caEXT}"`,
+          caCert: `"${rootCA}.crt"`,
+          caKey: `"${rootCA}.key"`,
+          caSerial: `"${rootCA}.srl"`
+        })
         console.log('command: ', command)
         await execPromiseWithEnv(command, { cwd: hostCADir })
 
@@ -158,20 +157,18 @@ subjectAltName=@alt_names
           await remove(hostCADir)
         }
         await mkdirp(hostCADir)
-        let ext = `authorityKeyIdentifier=keyid,issuer
-basicConstraints=CA:FALSE
-keyUsage=digitalSignature, nonRepudiation, keyEncipherment, dataEncipherment
-subjectAltName=@alt_names
-
-[alt_names]${EOL}`
-        alias.forEach((item, index) => {
-          ext += `DNS.${index + 1} = ${item}${EOL}`
-        })
-        ext += `IP.1 = 127.0.0.1${EOL}`
-        await writeFile(join(hostCADir, `${hostCAName}.ext`), ext)
+        await writeFile(join(hostCADir, `${hostCAName}.ext`), buildSiteCertExtension(alias, EOL))
 
         let command = `openssl req -new -newkey rsa:2048 -nodes -keyout ${hostCAName}.key -out ${hostCAName}.csr -sha256 -subj "/CN=${hostCAName}";`
-        command += `openssl x509 -req -in ${hostCAName}.csr -out ${hostCAName}.crt -extfile ${hostCAName}.ext -CA "${rootCA}.crt" -CAkey "${rootCA}.key" -CAcreateserial -CAserial "${rootCA}.srl" -sha256 -days 3650;`
+        command += `${buildSiteCertSignCommand({
+          openssl: 'openssl',
+          csr: `${hostCAName}.csr`,
+          crt: `${hostCAName}.crt`,
+          ext: `${hostCAName}.ext`,
+          caCert: `"${rootCA}.crt"`,
+          caKey: `"${rootCA}.key"`,
+          caSerial: `"${rootCA}.srl"`
+        })};`
         console.log('makeAutoSSL command: ', command)
         await execPromiseWithEnv(command, {
           cwd: hostCADir

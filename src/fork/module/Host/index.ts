@@ -28,7 +28,7 @@ import {
   updateNginxConf,
   delVhost as delNginxVhost
 } from '../Nginx/Host'
-import { setDirRole, updateAutoSSL, updateRootRule } from './Host'
+import { refreshLegacyAutoSSLCerts, setDirRole, updateAutoSSL, updateRootRule } from './Host'
 import { TaskAddPhpMyAdminSite, TaskAddRandomSite } from './Task'
 import { publicDecrypt } from 'crypto'
 import { fetchHostList, saveHostList } from './HostFile'
@@ -566,6 +566,16 @@ export class Host extends Base {
       if (hasHostFile) {
         try {
           await timeOperation('hosts.migrate-vhosts', () => this.migrateVhostToId(appHost))
+        } catch {}
+        // #1026: replace Auto SSL site certificates issued with the legacy
+        // 10-year lifetime, which macOS rejects.
+        try {
+          const refreshed = await timeOperation('hosts.refresh-legacy-ssl', () =>
+            refreshLegacyAutoSSLCerts(appHost)
+          )
+          if (refreshed) {
+            await saveHostList(appHost)
+          }
         } catch {}
       }
       console.log('writeHosts: ', write)

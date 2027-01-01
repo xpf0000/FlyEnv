@@ -3,8 +3,9 @@ import { isEqual } from 'lodash-es'
 import type { AppHost } from '@shared/app'
 import { hostAlias, chmod, readFile } from '../../Fn'
 import { makeAutoSSL } from './SSL'
+import { isLegacyAutoSSLCert, isLegacyAutoSSLHost } from './siteCert'
 import { existsSync } from 'fs'
-import { isWindows } from '@shared/utils'
+import { appDebugLog, isWindows } from '@shared/utils'
 
 type VhostTmplType = {
   nginx: string
@@ -102,7 +103,8 @@ export const updateAutoSSL = async (host: AppHost, old: AppHost) => {
       !host.ssl?.cert ||
       !host.ssl?.key ||
       !existsSync(host.ssl.cert) ||
-      !existsSync(host.ssl.key)
+      !existsSync(host.ssl.key) ||
+      isLegacyAutoSSLCert(host.ssl.cert)
     ) {
       const ssl = await makeAutoSSL(host)
       console.log('updateAutoSSL: ', ssl)
@@ -114,6 +116,37 @@ export const updateAutoSSL = async (host: AppHost, old: AppHost) => {
       }
     }
   }
+}
+
+/**
+ * #1026: Auto SSL site certificates issued before the 800-day lifetime were
+ * valid for 10 years, which macOS rejects. Regenerate legacy certificates;
+ * idempotent because regenerated certificates stay below the limit. Best
+ * effort: skips when the FlyEnv root CA is missing and never lets one host's
+ * failure stop the others. Returns true when a host's paths changed.
+ */
+export const refreshLegacyAutoSSLCerts = async (list: AppHost[]): Promise<boolean> => {
+  const CARoot = join(global.Server.BaseDir!, 'CA/FlyEnv-Root-CA.crt')
+  if (!existsSync(CARoot)) {
+    return false
+  }
+  let changed = false
+  for (const host of list) {
+    if (!isLegacyAutoSSLHost(host)) {
+      continue
+    }
+    try {
+      const ssl = await makeAutoSSL(host)
+      if (ssl && (host.ssl.cert !== ssl.crt || host.ssl.key !== ssl.key)) {
+        host.ssl.cert = ssl.crt
+        host.ssl.key = ssl.key
+        changed = true
+      }
+    } catch (e) {
+      void appDebugLog('[refreshLegacyAutoSSLCerts][error]', `${e}`).catch(() => {})
+    }
+  }
+  return changed
 }
 
 export const setDirRole = async (dir: string, depth = 0) => {
